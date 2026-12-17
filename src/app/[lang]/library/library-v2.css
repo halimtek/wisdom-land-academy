@@ -78,7 +78,7 @@
 @media (max-width: 700px) { .wla-details-card { grid-template-columns: 1fr; } .wla-details-cover { width: min(60%, 240px); margin: 0 auto; } .wla-read-action { max-width: none; } }
 
 /* Reader: fills the visual viewport on iPad/iPhone, honours notches and the home indicator */
-.wla-reader { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; height: 100vh; height: 100dvh; background: #0b1530; color: #fff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; overscroll-behavior: none; }
+.wla-reader { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50; display: flex; flex-direction: column; height: 100vh; height: 100dvh; background: #0b1530; color: #fff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; overscroll-behavior: none; }
 .wla-reader-center { align-items: center; justify-content: center; gap: 14px; }
 .wla-reader-bar { flex: none; display: flex; align-items: center; gap: 10px; background: var(--navy); padding-left: max(12px, var(--safe-l)); padding-right: max(12px, var(--safe-r)); }
 .wla-reader-top { position: relative; min-height: 56px; padding-top: calc(6px + var(--safe-t)); padding-bottom: 6px; }
@@ -94,10 +94,16 @@
 .wla-reader-progress span { display: block; height: 100%; background: var(--gold); transition: width .3s ease; }
 .wla-reader-stage { position: relative; flex: 1; min-height: 0; background: #525659; }
 /* Scrollable page area. Zoomed pages scroll in both directions without clipping the left edge. */
-.wla-reader-scroller { position: absolute; inset: 0; overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-x pan-y pinch-zoom; }
+.wla-reader-scroller { position: absolute; top: 0; right: 0; bottom: 0; left: 0; overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-x pan-y pinch-zoom; }
 .wla-page-wrap { display: flex; width: max-content; min-width: 100%; min-height: 100%; padding: 8px; }
-.wla-page-holder { margin: auto; line-height: 0; }
-.wla-page-canvas { display: block; background: #fff; box-shadow: 0 4px 18px rgba(0, 0, 0, .35); -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.wla-page-wrap-static { width: 100%; }
+.wla-page-image { display: block; flex: none; margin: auto; background: #fff; box-shadow: 0 4px 18px rgba(0, 0, 0, .35); -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.wla-page-wrap-static .wla-page-image { width: 100%; max-width: 900px; height: auto; }
+a.wla-nav-button { text-decoration: none; }
+/* Only appears when a page takes a moment; nearby pages are already downloaded. */
+.wla-page-status-wait { animation: wla-appear .01s .25s both; }
+@keyframes wla-appear { from { visibility: hidden; } to { visibility: visible; } }
+.wla-spinner-dark { border-color: rgba(0, 16, 48, .25); border-top-color: var(--navy); }
 .wla-page-status { position: absolute; top: 12px; left: 50%; z-index: 4; display: flex; align-items: center; gap: 10px; max-width: calc(100% - 24px); padding: 8px 14px; transform: translateX(-50%); border-radius: 999px; background: rgba(0, 16, 48, .88); color: #fff; font-size: 14px; font-weight: 600; white-space: nowrap; pointer-events: none; }
 .wla-page-status-error { white-space: normal; pointer-events: auto; }
 .wla-page-status button { min-height: 36px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--gold); color: var(--navy); font-weight: 700; }
@@ -255,3 +261,4 @@ html:has(dialog.wr-dialog[open]) { overflow: hidden; }
 .wr-me-empty h1 { margin: 0; color: var(--navy); font: 400 34px Georgia, serif; }
 @media (max-width: 700px) { .wr-me-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wr-chart { gap: 6px; height: 150px; } }
 @media (prefers-reduced-motion: reduce) { .wr-ring-fill { transition: none; } .wr-bar.is-loading { background: #f1f2f5; } }
+.lr-me-links { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }

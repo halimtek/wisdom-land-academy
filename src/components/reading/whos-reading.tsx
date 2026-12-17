@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeft, BookOpenCheck, Delete, Flame, LogOut, Plus, Trash2, UserRound, X } from 'lucide-react';
+import { ArrowLeft, BookOpenCheck, ClipboardList, Delete, Flame, LogOut, Plus, Trash2, UserRound, X } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { minutes, readerAction, refreshReading, useReading, type ReaderProfileInfo } from '@/lib/reading-client';
@@ -63,6 +63,7 @@ export function ReaderBar() {
           </div>
           <div className="wr-bar-actions">
             <Link href={path('/library/me')} className="wr-button wr-button-gold"><BookOpenCheck size={18} aria-hidden="true" />{t.myReading}</Link>
+            <Link href={path('/learn')} className="wr-button"><ClipboardList size={18} aria-hidden="true" />{m.learn.title}</Link>
             <button type="button" className="wr-button" onClick={() => setOpen(true)}>{t.switchReader}</button>
           </div>
         </section>

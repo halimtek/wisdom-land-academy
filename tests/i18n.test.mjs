@@ -72,8 +72,8 @@ test('every user-facing message the server returns has a translation template', 
   const translate = createServerTranslator(en.server);
   const marked = Object.fromEntries(Object.keys(en.server).map((k) => [k, '✓']));
   const files = [
-    ...sourceFiles('src/app/api/admin'), ...sourceFiles('src/app/api/reading'), ...sourceFiles('src/app/actions'),
-    'src/lib/school-content-security.mjs', 'src/lib/book-security.mjs', 'src/lib/uploads.ts', 'src/lib/admin-books.mjs',
+    ...sourceFiles('src/app/api/admin'), ...sourceFiles('src/app/api/reading'), ...sourceFiles('src/app/api/learn'), ...sourceFiles('src/app/actions'),
+    'src/lib/school-content-security.mjs', 'src/lib/book-security.mjs', 'src/lib/uploads.ts', 'src/lib/admin-books.mjs', 'src/lib/assessment-grading.mjs',
   ];
   const missing = [];
   for (const file of files) {

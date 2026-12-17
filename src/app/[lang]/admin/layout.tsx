@@ -11,6 +11,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
 }
 
 async function AuthenticatedAdminShell({ children }: { children: ReactNode }) {
-  const admin = await requireRole('ADMIN');
-  return <AdminShell fullName={admin.fullName}>{children}</AdminShell>;
+  // Administrators and teachers; each page checks its own role (teachers see worksheets and tests only).
+  const staff = await requireRole('ADMIN', 'TEACHER');
+  return <AdminShell fullName={staff.fullName} role={staff.role === 'TEACHER' ? 'TEACHER' : 'ADMIN'}>{children}</AdminShell>;
 }

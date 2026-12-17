@@ -53,7 +53,7 @@ export default async function MyReadingPage() {
     <main className="wla-lib wr-me">
       <div className="wr-me-top">
         <Link href={path('/library')} className="wla-back-link"><ArrowLeft size={20} aria-hidden="true" className="flip-rtl" /> {m.library.back}</Link>
-        <ReaderChip />
+        <span className="lr-me-links"><Link href={path('/learn')} className="wr-button">{m.learn.title}</Link><ReaderChip /></span>
       </div>
       <header className="wr-me-head">
         <GoalRing seconds={summary.today.seconds} goalSeconds={goal} size={96} />

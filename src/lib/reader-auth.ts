@@ -26,7 +26,7 @@ export const pinLimits = { maxAttempts: 5, windowMs: 15 * 60 * 1000 };
 const sha256 = (value: string) => createHash('sha256').update(value).digest('hex');
 const cookieOptions = (expires: Date) => ({ httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax' as const, path: '/', expires });
 
-export type Reader = { id: string; fullName: string; firstName: string; gradeName: string | null };
+export type Reader = { id: string; fullName: string; firstName: string; gradeId: string | null; gradeName: string | null };
 export type RememberedProfile = { id: string; userId: string; fullName: string; firstName: string; gradeName: string | null; hasPin: boolean };
 
 const firstName = (fullName: string) => fullName.trim().split(/\s+/)[0] ?? fullName;
@@ -37,10 +37,10 @@ export async function getReader(): Promise<Reader | null> {
   if (!token || token.length > 100) return null;
   const session = await prisma.session.findUnique({
     where: { tokenHash: sha256(token) },
-    select: { expiresAt: true, user: { select: { id: true, fullName: true, role: true, grade: { select: { name: true } } } } },
+    select: { expiresAt: true, user: { select: { id: true, fullName: true, role: true, gradeId: true, grade: { select: { name: true } } } } },
   });
   if (!session || session.expiresAt <= new Date() || session.user.role !== 'STUDENT') return null;
-  return { id: session.user.id, fullName: session.user.fullName, firstName: firstName(session.user.fullName), gradeName: session.user.grade?.name ?? null };
+  return { id: session.user.id, fullName: session.user.fullName, firstName: firstName(session.user.fullName), gradeId: session.user.gradeId, gradeName: session.user.grade?.name ?? null };
 }
 
 export async function startReaderSession(userId: string) {
@@ -140,9 +140,9 @@ export async function recordAttempt(key: string, limits: { maxAttempts: number; 
 }
 
 /** JSON body for the reader endpoints: same-origin JSON only, small. */
-export async function readJsonBody(request: Request): Promise<unknown> {
+export async function readJsonBody(request: Request, maxLength = 20_000): Promise<unknown> {
   if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) return null;
   const text = await request.text().catch(() => '');
-  if (!text || text.length > 20_000) return null;
+  if (!text || text.length > maxLength) return null;
   try { return JSON.parse(text); } catch { return null; }
 }

@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { mkdir, open, stat, unlink } from 'node:fs/promises';
+import { mkdir, open, readFile, rmdir, stat, unlink } from 'node:fs/promises';
 import path from 'node:path';
 import { isSafeBookPath } from '@/lib/book-security.mjs';
 import { getBookStorageRoot, resolveBookPath } from '@/lib/book-storage';
@@ -15,6 +15,7 @@ export { StorageTimeoutError };
 // are limited by time-to-headers and by upstream stalls, never by total length.
 const METADATA_TIMEOUT_MS = 15_000;
 const UPLOAD_TIMEOUT_MS = 10 * 60_000;
+const WHOLE_READ_TIMEOUT_MS = 2 * 60_000;
 const DOWNLOAD_HEADERS_TIMEOUT_MS = 20_000;
 const DOWNLOAD_IDLE_TIMEOUT_MS = 30_000;
 
@@ -134,17 +135,17 @@ async function supabasePut(key: string, body: File, contentType: string) {
     // fresh random key nothing refers to, so removing it is safe; an "already exists"
     // conflict is left alone because that object is not ours.
     if (!(error instanceof Error && /KeyAlreadyExists|Duplicate|HTTP 409/.test(error.message))) {
-      await supabaseRemove(key).catch((cleanupError) => console.error(`[storage] Could not remove incomplete upload ${key}`, cleanupError));
+      await supabaseRemove([key]).catch((cleanupError) => console.error(`[storage] Could not remove incomplete upload ${key}`, cleanupError));
     }
     throw error;
   }
 }
 
-async function supabaseRemove(key: string) {
+async function supabaseRemove(keys: string[]) {
   const s = supabase();
   await timedRequest(
     `${s.base}/object/${encodeURIComponent(s.bucket)}`,
-    { method: 'DELETE', headers: s.headers({ 'Content-Type': 'application/json' }), body: JSON.stringify({ prefixes: [key] }) },
+    { method: 'DELETE', headers: s.headers({ 'Content-Type': 'application/json' }), body: JSON.stringify({ prefixes: keys }) },
     { action: 'delete', timeoutMs: METADATA_TIMEOUT_MS },
     async (response) => { if (!response.ok) throw await storageError('delete', response); },
   );
@@ -213,6 +214,33 @@ export async function readObjectPrefix(key: string, bytes: number): Promise<Uint
   }
 }
 
+/** Reads a whole object into memory, or returns null if it does not exist. */
+export async function readWholeObject(key: string): Promise<Uint8Array<ArrayBuffer> | null> {
+  assertKey(key);
+  if (storageDriver() === 'supabase') {
+    const s = supabase();
+    return timedRequest(
+      `${s.base}/object/authenticated/${s.objectPath(key)}`,
+      { headers: s.headers(), cache: 'no-store' },
+      { action: 'read', timeoutMs: WHOLE_READ_TIMEOUT_MS },
+      async (response) => {
+        if (response.ok) return new Uint8Array(await response.arrayBuffer());
+        // Supabase answers a missing object with HTTP 400 and the real status in the body.
+        const detail = await response.json().catch(() => null) as { statusCode?: string; code?: string } | null;
+        if (response.status === 404 || detail?.statusCode === '404' || detail?.code === 'NoSuchKey') return null;
+        throw new Error(`Supabase storage read failed (HTTP ${response.status}) ${JSON.stringify(detail ?? {}).slice(0, 200)}`);
+      },
+    );
+  }
+  try {
+    const { absolutePath } = await resolveBookPath(key);
+    return new Uint8Array(await readFile(absolutePath));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
+    throw error;
+  }
+}
+
 /** Stores a new object. Never overwrites: fails if the key already exists. */
 export async function putObject(key: string, body: File, contentType: string) {
   assertKey(key);
@@ -223,13 +251,27 @@ export async function putObject(key: string, body: File, contentType: string) {
 /** Deletes an object; deleting a missing object is not an error. */
 export async function removeObject(key: string) {
   assertKey(key);
-  if (storageDriver() === 'supabase') return supabaseRemove(key);
+  if (storageDriver() === 'supabase') return supabaseRemove([key]);
   try {
     const { absolutePath } = await resolveBookPath(key);
     await unlink(absolutePath);
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
   }
+}
+
+/** Deletes many objects (missing ones are skipped) and, on disk, the folders they leave empty. */
+export async function removeObjects(keys: string[]) {
+  keys.forEach(assertKey);
+  if (storageDriver() === 'supabase') {
+    for (let i = 0; i < keys.length; i += 500) await supabaseRemove(keys.slice(i, i + 500));
+    return;
+  }
+  for (const key of keys) await removeObject(key);
+  const root = await getBookStorageRoot();
+  // Deepest first; rmdir refuses folders that still contain something.
+  const folders = [...new Set(keys.map((key) => path.posix.dirname(key)))].filter((dir) => dir !== '.').sort((a, b) => b.length - a.length);
+  for (const dir of folders) await rmdir(path.join(root, dir)).catch(() => undefined);
 }
 
 /**

@@ -50,13 +50,15 @@ async function attemptLogin(_state: LoginState, formData: FormData): Promise<Log
   const user = await prisma.user.findUnique({ where: { username }, select: { id: true, passwordHash: true, role: true } });
   fallbackHash ??= argon2.hash(randomBytes(32));
   const validPassword = await argon2.verify(user?.passwordHash ?? await fallbackHash, password).catch(() => false);
-  if (!user || !validPassword || user.role !== 'ADMIN') {
+  // Staff only: administrators and teachers. Students sign in through "Who's reading?".
+  if (!user || !validPassword || (user.role !== 'ADMIN' && user.role !== 'TEACHER')) {
     return { error: 'The username or password is incorrect.' };
   }
 
   await prisma.loginAttempt.deleteMany({ where: { keyHash } });
   await createSession(user.id);
-  redirect(localePath(await requestLocale(), '/admin'));
+  // Teachers start in their worksheets and tests; administrators on the dashboard.
+  redirect(localePath(await requestLocale(), user.role === 'TEACHER' ? '/admin/assessments' : '/admin'));
 }
 
 export async function logout() {

@@ -27,39 +27,47 @@ enum SchoolContentKind {
 }
 
 model Grade {
-  id         String            @id @default(cuid())
-  name       String            @unique
-  users      User[]
-  subjects   Subject[]
-  bookAccess BookGradeAccess[]
-  createdAt  DateTime          @default(now())
+  id          String            @id @default(cuid())
+  name        String            @unique
+  users       User[]
+  subjects    Subject[]
+  bookAccess  BookGradeAccess[]
+  createdAt   DateTime          @default(now())
+  assessments Assessment[]
+  teachers    TeacherGrade[]
 }
 
 model User {
-  id             String            @id @default(cuid())
-  username       String            @unique
+  id             String              @id @default(cuid())
+  username       String              @unique
   passwordHash   String
   fullName       String
-  role           UserRole          @default(STUDENT)
+  role           UserRole            @default(STUDENT)
   gradeId        String?
-  grade          Grade?            @relation(fields: [gradeId], references: [id])
+  grade          Grade?              @relation(fields: [gradeId], references: [id])
   permissions    BookPermission[]
   progress       ReadingProgress[]
   /// Hashed 4-digit PIN for switching readers on a shared iPad (set by an admin).
   readingPinHash String?
   readerProfiles ReaderProfile[]
   readingDays    ReadingDay[]
-  createdAt      DateTime          @default(now())
-  updatedAt      DateTime          @updatedAt
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
   sessions       Session[]
+  /// Worksheets/tests this user wrote (teachers and admins).
+  assessments    Assessment[]        @relation("AssessmentAuthor")
+  attempts       AssessmentAttempt[]
+  /// Grades a teacher teaches (teachers manage worksheets/tests for these grades).
+  teacherGrades  TeacherGrade[]
 }
 
 model Subject {
-  id      String @id @default(cuid())
-  name    String
-  gradeId String
-  grade   Grade  @relation(fields: [gradeId], references: [id])
-  books   Book[]
+  id          String       @id @default(cuid())
+  name        String
+  gradeId     String
+  grade       Grade        @relation(fields: [gradeId], references: [id])
+  books       Book[]
+  assessments Assessment[]
 
   @@unique([name, gradeId])
 }
@@ -216,4 +224,82 @@ model LoginAttempt {
   attempts    Int      @default(0)
   windowStart DateTime @default(now())
   updatedAt   DateTime @updatedAt
+}
+
+// ===== Online worksheets and tests =====
+
+enum AssessmentKind {
+  /// Practice: unlimited tries, answers shown right after each try.
+  WORKSHEET
+  /// Graded: one attempt, optional time limit and open/close dates.
+  TEST
+}
+
+enum AttemptStatus {
+  IN_PROGRESS
+  SUBMITTED
+}
+
+model Assessment {
+  id               String              @id @default(cuid())
+  kind             AssessmentKind
+  title            String
+  instructions     String?
+  gradeId          String
+  grade            Grade               @relation(fields: [gradeId], references: [id], onDelete: Restrict)
+  subjectId        String?
+  subject          Subject?            @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  /// Questions including the answer key (validated in src/lib/assessment-grading.mjs).
+  /// Answers are never sent to students before they submit.
+  questions        Json
+  totalPoints      Int                 @default(0)
+  timeLimitMinutes Int?
+  opensAt          DateTime?
+  closesAt         DateTime?
+  isPublished      Boolean             @default(false)
+  createdById      String
+  createdBy        User                @relation("AssessmentAuthor", fields: [createdById], references: [id], onDelete: Restrict)
+  attempts         AssessmentAttempt[]
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+
+  @@index([gradeId, isPublished])
+  @@index([createdById])
+}
+
+model AssessmentAttempt {
+  id           String        @id @default(cuid())
+  assessmentId String
+  assessment   Assessment    @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// 1, 2, 3… for each student; a test only ever has attempt 1 (enforced by the unique key).
+  number       Int
+  status       AttemptStatus @default(IN_PROGRESS)
+  /// The student's answers by question id.
+  answers      Json          @default("{}")
+  /// Marks by question id: automatic on submit, written answers by the teacher.
+  marks        Json?
+  score        Float?
+  maxScore     Int
+  needsMarking Boolean       @default(false)
+  startedAt    DateTime      @default(now())
+  deadlineAt   DateTime?
+  submittedAt  DateTime?
+  markedAt     DateTime?
+  updatedAt    DateTime      @updatedAt
+
+  @@unique([assessmentId, userId, number])
+  @@index([userId])
+  @@index([assessmentId, status])
+}
+
+model TeacherGrade {
+  teacherId String
+  teacher   User   @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  gradeId   String
+  grade     Grade  @relation(fields: [gradeId], references: [id], onDelete: Cascade)
+
+  @@id([teacherId, gradeId])
+  @@index([gradeId])
 }

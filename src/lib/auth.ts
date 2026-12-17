@@ -47,7 +47,10 @@ export async function requireUser(): Promise<AuthUser> {
 
 export async function requireRole(...roles: UserRole[]): Promise<AuthUser> {
   const user = await requireUser();
-  if (!roleIsAllowed(user.role, roles)) redirect(localePath(await requestLocale(), '/library'));
+  if (!roleIsAllowed(user.role, roles)) {
+    // A teacher opening an administrator-only page goes back to their own area.
+    redirect(localePath(await requestLocale(), user.role === 'TEACHER' ? '/admin/assessments' : '/library'));
+  }
   return user;
 }
 

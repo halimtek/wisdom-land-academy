@@ -2,11 +2,11 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import type { PDFDocumentLoadingTask, PDFDocumentProxy, PDFPageProxy, RenderTask } from 'pdfjs-dist';
 import {
-  AlertTriangle, ArrowLeft, Bookmark, BookmarkCheck, ChevronLeft, ChevronRight, Library,
-  Maximize, Minimize, RefreshCw, X, ZoomIn, ZoomOut,
+  ArrowLeft, Bookmark, BookmarkCheck, ChevronLeft, ChevronRight, Library,
+  Maximize, Minimize, X, ZoomIn, ZoomOut,
 } from 'lucide-react';
+import { PAGE_WIDTH, PAGE_WIDTH_LARGE, needsLargeImage, pageImageUrl } from '@/lib/page-images.mjs';
 import { clampPage, progressPercent } from '@/lib/reading-state.mjs';
 import { getReadingState, saveProgress, saveZoomPreference, toggleBookmarkFor, useReadingState } from '@/lib/reading-storage';
 import { useReadingTracker } from '@/components/reading/use-reading-tracker';
@@ -17,139 +17,85 @@ import type { Messages } from '@/i18n/messages/en';
 import '../../../library-v2.css';
 
 /*
- * Single-page PDF reader built directly on PDF.js (no iframe).
+ * Single-page book reader. Every page is an ordinary picture made by the server
+ * (src/lib/book-pages.ts), so it opens quickly on any phone or tablet:
  *
- * - Uses the *legacy* PDF.js build: the modern build relies on very recent
- *   JavaScript APIs (Map#getOrInsertComputed, Uint8Array.fromBase64, Promise.try…)
- *   that older iPadOS/iOS Safari lacks, which left the old viewer stuck loading.
- * - Byte-range loading: only the parts of the file needed for the visible page
- *   are downloaded (disableAutoFetch + disableStream). The API route answers
- *   Range requests with 206 Partial Content.
- * - Only the current page is painted; the next page is pre-rendered once so
- *   page turns are instant. Obsolete renders are cancelled, far pages are released,
- *   and canvas sizes are capped for iOS memory limits.
+ * - The server sends the first page inside the HTML (StaticReader), with plain
+ *   links for Previous/Next. That version works even where JavaScript does not run.
+ * - The phone-sized picture is always shown first; tablets, computers and zoomed
+ *   pages then switch to a sharper one once it has arrived.
+ * - The neighbouring pages are downloaded ahead of time so page turns are instant.
  */
 
-type PdfJs = typeof import('pdfjs-dist/legacy/build/pdf.mjs');
-type Viewport = ReturnType<PDFPageProxy['getViewport']>;
 type Zoom = 'page-width' | 'page-fit' | number;
-type Phase = 'loading' | 'slow' | 'ready' | 'error';
-type Layout = { viewport: Viewport; output: number; scale: number; key: string };
-type Prerender = { key: string; canvas: HTMLCanvasElement; task: RenderTask; done: boolean };
+type Size = [number, number];
 type FullscreenDoc = Document & { webkitFullscreenEnabled?: boolean; webkitFullscreenElement?: Element | null; webkitExitFullscreen?: () => void };
 type FullscreenEl = HTMLElement & { webkitRequestFullscreen?: () => void };
+type ReaderProps = {
+  bookId: string; title: string; author: string | null; backHref: string;
+  /** Changes when the PDF is replaced. */
+  version: string;
+  /** Width and height of every page, in PDF points. */
+  sizes: Size[];
+  /** Page asked for in the address (?page=), if any. */
+  requestedPage: number | null;
+};
 
-// Static PDF.js data files (same 6.5.x release) already shipped in /public.
-const PDFJS_ASSETS = '/pdfjs-viewer/web';
-const SLOW_MS = 12_000;
-const TIMEOUT_MS = 60_000;
+const STALLED_MS = 25_000;
+const RETRY_MS = 1_500;
+const AUTO_RETRIES = 2;
+const SHARPEN_DELAY_MS = 300;
 const MIN_SCALE = 0.3;
 const MAX_SCALE = 5;
-const MAX_OUTPUT_SCALE = 2; // 3x phone screens gain little visually but cost 2.25x memory.
-const PREFETCH_DELAY_MS = 350;
 const noopSubscribe = () => () => {};
 
-let pdfjsPromise: Promise<PdfJs> | null = null;
-
-/** Loads PDF.js once per page session and starts one shared, version-matched worker. */
-function loadPdfJs(): Promise<PdfJs> {
-  if (!pdfjsPromise) {
-    pdfjsPromise = import('pdfjs-dist/legacy/build/pdf.mjs').then((pdfjs) => {
-      if (!pdfjs.GlobalWorkerOptions.workerPort) {
-        const worker = new Worker(new URL('./pdf-worker.ts', import.meta.url), { type: 'module', name: 'wla-pdfjs' });
-        worker.addEventListener('error', (event) => {
-          console.error('[WLA reader] PDF.js worker failed to start', event.message || event);
-          // Allow "Try again" to start a fresh worker.
-          worker.terminate();
-          if (pdfjs.GlobalWorkerOptions.workerPort === worker) pdfjs.GlobalWorkerOptions.workerPort = null;
-          pdfjsPromise = null;
-        });
-        pdfjs.GlobalWorkerOptions.workerPort = worker;
-      }
-      return pdfjs;
-    });
-    pdfjsPromise.catch(() => { pdfjsPromise = null; });
-  }
-  return pdfjsPromise;
-}
-
-function maxCanvasPixels() {
-  // iOS Safari limits canvas memory aggressively; touch devices get a lower cap.
-  return typeof navigator !== 'undefined' && navigator.maxTouchPoints > 1 ? 6_000_000 : 12_000_000;
-}
-
-function layoutFor(pdfPage: PDFPageProxy, zoom: Zoom, stage: { w: number; h: number }): Layout {
-  const base = pdfPage.getViewport({ scale: 1 });
+function scaleFor([width, height]: Size, zoom: Zoom, stage: { w: number; h: number }) {
+  if (typeof zoom === 'number') return zoom;
   const pad = stage.w < 600 ? 8 : 24;
-  const fitWidth = Math.max(MIN_SCALE / 3, (stage.w - pad * 2) / base.width);
-  const fitPage = Math.max(MIN_SCALE / 3, Math.min(fitWidth, (stage.h - pad * 2) / base.height));
-  const scale = zoom === 'page-width' ? fitWidth : zoom === 'page-fit' ? fitPage : zoom;
-  const viewport = pdfPage.getViewport({ scale });
-  const area = viewport.width * viewport.height;
-  let output = Math.min(window.devicePixelRatio || 1, MAX_OUTPUT_SCALE);
-  const limit = maxCanvasPixels();
-  if (area * output * output > limit) output = Math.sqrt(limit / area);
-  return { viewport, output, scale, key: `${scale.toFixed(4)}:${output.toFixed(3)}` };
+  const fitWidth = Math.max(MIN_SCALE / 3, (stage.w - pad * 2) / width);
+  return zoom === 'page-width' ? fitWidth : Math.max(MIN_SCALE / 3, Math.min(fitWidth, (stage.h - pad * 2) / height));
 }
 
-function paint(pdfPage: PDFPageProxy, layout: Layout): { canvas: HTMLCanvasElement; task: RenderTask } {
-  const { viewport, output } = layout;
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.max(1, Math.floor(viewport.width * output));
-  canvas.height = Math.max(1, Math.floor(viewport.height * output));
-  canvas.style.width = `${Math.floor(viewport.width)}px`;
-  canvas.style.height = `${Math.floor(viewport.height)}px`;
-  canvas.className = 'wla-page-canvas';
-  const task = pdfPage.render({
-    canvas,
-    viewport,
-    transform: output === 1 ? undefined : [output, 0, 0, output, 0, 0],
-  });
-  return { canvas, task };
-}
-
-/** Releases a canvas' backing store immediately (iOS otherwise holds it until GC). */
-function freeCanvas(canvas: HTMLCanvasElement | null | undefined) {
-  if (!canvas) return;
-  canvas.width = 0;
-  canvas.height = 0;
-}
-
-function isCancelled(error: unknown) {
-  return error instanceof Error && error.name === 'RenderingCancelledException';
-}
-
-type LoadErrorCode = 'errTimeout' | 'errMissing' | 'errServer' | 'errOffline' | 'errInvalid' | 'errPassword' | 'errDevice';
-
-/** Classifies a load failure; the message is translated when shown (m.reader[code]). */
-function describeLoadError(error: unknown): { code: LoadErrorCode; detail: string } {
-  const name = error && typeof error === 'object' && 'name' in error ? String(error.name) : '';
-  const status = error && typeof error === 'object' && 'status' in error ? Number(error.status) : 0;
-  const detail = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
-  if (name === 'ReaderTimeout') return { detail, code: 'errTimeout' };
-  if (name === 'ResponseException' && status === 404) return { detail, code: 'errMissing' };
-  if (name === 'ResponseException' && status >= 500) return { detail, code: 'errServer' };
-  if (name === 'ResponseException' || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
-    return { detail, code: 'errOffline' };
-  }
-  if (name === 'InvalidPDFException') return { detail, code: 'errInvalid' };
-  if (name === 'PasswordException') return { detail, code: 'errPassword' };
-  return { detail, code: 'errDevice' };
-}
-
-export default function BookReader(props: { bookId: string; title: string; author: string | null; backHref: string }) {
+export default function BookReader(props: ReaderProps) {
   // Browser-only state (resume page, preferences) is read after hydration, never during SSR.
   const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
-  if (!mounted) return <ReaderSplash title={props.title} />;
-  return <ReaderInner {...props} />;
+  return mounted ? <ReaderInner {...props} /> : <StaticReader {...props} />;
 }
 
-function ReaderSplash({ title }: { title: string }) {
+/** The server-rendered reader: one picture and plain links, no JavaScript needed. */
+function StaticReader({ bookId, title, author, backHref, version, sizes, requestedPage }: ReaderProps) {
   const { m } = useI18n();
+  const t = m.reader;
+  const total = sizes.length;
+  const page = clampPage(requestedPage ?? 1, total);
+  const [width, height] = sizes[page - 1];
   return (
-    <div className="wla-reader wla-reader-center" aria-busy="true">
-      <div className="wla-spinner" />
-      <p>{fmt(m.reader.openingTitle, { title })}</p>
+    <div className="wla-reader">
+      <header className="wla-reader-bar wla-reader-top">
+        <a href={backHref} className="wla-reader-back" aria-label={t.backLabel}>
+          <ArrowLeft size={22} aria-hidden="true" className="flip-rtl" />
+          <span>{t.back}</span>
+        </a>
+        <div className="wla-reader-title">
+          <strong dir="auto">{title}</strong>
+          <span dir="auto">{author || m.common.schoolName}</span>
+        </div>
+      </header>
+      <div className="wla-reader-stage">
+        <div className="wla-reader-scroller">
+          <div className="wla-page-wrap wla-page-wrap-static">
+            {/* eslint-disable-next-line @next/next/no-img-element -- already sized by our server; must work without JavaScript */}
+            <img className="wla-page-image" src={pageImageUrl(bookId, version, page, PAGE_WIDTH)} width={width} height={height} alt={fmt(t.pageOf, { n: page, total })} />
+          </div>
+        </div>
+      </div>
+      <footer className="wla-reader-bar wla-reader-bottom" aria-label={t.controls}>
+        <div className="wla-reader-nav" dir="ltr">
+          {page > 1 && <a className="wla-nav-button" href={`?page=${page - 1}`}><ChevronLeft size={26} aria-hidden="true" /><span>{t.previous}</span></a>}
+          <span className="wla-page-form">{fmt(t.pageOf, { n: page, total })}</span>
+          {page < total && <a className="wla-nav-button" href={`?page=${page + 1}`}><span>{t.next}</span><ChevronRight size={26} aria-hidden="true" /></a>}
+        </div>
+      </footer>
     </div>
   );
 }
@@ -163,17 +109,11 @@ function subscribeFullscreen(cb: () => void) {
   };
 }
 
-function ReaderInner({ bookId, title, author, backHref }: { bookId: string; title: string; author: string | null; backHref: string }) {
+function ReaderInner({ bookId, title, author, backHref, version, sizes, requestedPage }: ReaderProps) {
   const { m, path } = useI18n();
   const t: Messages['reader'] = m.reader;
   const rootRef = useRef<HTMLDivElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
-  const holderRef = useRef<HTMLDivElement>(null);
-  const pageRef = useRef(1);
-  const totalRef = useRef(0);
-  const scaleRef = useRef(1);
-  const prerenderRef = useRef<Prerender | null>(null);
-  const touchedRef = useRef(new Set<number>());
   const touchRef = useRef<{ x: number; y: number; t: number } | null>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastSaved = useRef('');
@@ -181,31 +121,25 @@ function ReaderInner({ bookId, title, author, backHref }: { bookId: string; titl
   // Frozen once per mount so saving progress never restarts loading.
   const [initial] = useState(() => {
     const state = getReadingState();
-    return { page: state.books[bookId]?.page ?? 1, zoom: (state.prefs.zoom === 'page-fit' ? 'page-fit' : 'page-width') as Zoom };
+    return { page: clampPage(requestedPage ?? state.books[bookId]?.page ?? 1, sizes.length), zoom: (state.prefs.zoom === 'page-fit' ? 'page-fit' : 'page-width') as Zoom };
   });
-  const fileUrl = `/api/books/${encodeURIComponent(bookId)}/file`;
+  const numPages = sizes.length;
+  const pageRef = useRef(initial.page);
+  const scaleRef = useRef(1);
 
-  const [attempt, setAttempt] = useState(0);
-  const [phase, setPhase] = useState<Phase>('loading');
-  const [error, setError] = useState<{ code: LoadErrorCode; detail: string } | null>(null);
-  const [doc, setDoc] = useState<PDFDocumentProxy | null>(null);
   const [page, setPage] = useState(initial.page);
-  const [numPages, setNumPages] = useState(0);
   const [zoom, setZoom] = useState<Zoom>(initial.zoom);
-  const [shownScale, setShownScale] = useState(0);
   const [stage, setStage] = useState({ w: 0, h: 0 });
-  const [pageBusy, setPageBusy] = useState(false);
-  const [pageError, setPageError] = useState(false);
-  const [renderNonce, setRenderNonce] = useState(0);
+  const [loadedPage, setLoadedPage] = useState(0);
+  const [failedPage, setFailedPage] = useState(0);
+  const [tries, setTries] = useState({ page: 0, count: 0 });
+  const [sharpSrc, setSharpSrc] = useState('');
   const [pageDraft, setPageDraft] = useState<string | null>(null);
   const [focus, setFocus] = useState(false);
   const [bookmarksOpen, setBookmarksOpen] = useState(false);
   const [resumeNotice, setResumeNotice] = useState(initial.page > 1 ? initial.page : 0);
 
   const [signedOutNotice, setSignedOutNotice] = useState(false);
-  // Read inside the render effect without re-rendering the page when it changes.
-  const pageLabel = useRef(t.pageOf);
-  useEffect(() => { pageLabel.current = t.pageOf; }, [t.pageOf]);
   const readingState = useReadingState();
   const bookmarks = readingState.books[bookId]?.bookmarks ?? [];
   const isBookmarked = bookmarks.includes(page);
@@ -223,85 +157,18 @@ function ReaderInner({ bookId, title, author, backHref }: { bookId: string; titl
   // Progress is browser-local (localStorage) and only written when it actually changes.
   const flushProgress = useCallback(() => {
     if (saveTimer.current) { clearTimeout(saveTimer.current); saveTimer.current = null; }
-    const total = totalRef.current;
-    if (total < 1) return;
-    const key = `${pageRef.current}/${total}`;
+    const key = `${pageRef.current}/${numPages}`;
     if (key === lastSaved.current) return;
     lastSaved.current = key;
-    saveProgress(bookId, pageRef.current, total);
-  }, [bookId]);
+    saveProgress(bookId, pageRef.current, numPages);
+  }, [bookId, numPages]);
 
-  // 1. Open the document once per attempt. Pages are fetched lazily by byte range.
+  // The address is only a starting point: after a reload, continue from the saved page instead.
   useEffect(() => {
-    let settled = false;
-    let task: PDFDocumentLoadingTask | null = null;
-    const touched = touchedRef.current;
+    if (requestedPage !== null) window.history.replaceState(window.history.state, '', window.location.pathname);
+  }, [requestedPage]);
 
-    const slowTimer = setTimeout(() => {
-      if (!settled) setPhase((current) => (current === 'loading' ? 'slow' : current));
-    }, SLOW_MS);
-    const timeout = setTimeout(() => {
-      if (settled) return;
-      settled = true;
-      const err = new Error(`No response after ${TIMEOUT_MS / 1000}s`);
-      err.name = 'ReaderTimeout';
-      setError(describeLoadError(err));
-      setPhase('error');
-      void task?.destroy();
-    }, TIMEOUT_MS);
-
-    loadPdfJs()
-      .then((pdfjs) => {
-        if (settled) return null;
-        task = pdfjs.getDocument({
-          url: fileUrl,
-          disableAutoFetch: true,
-          disableStream: true,
-          rangeChunkSize: 256 * 1024,
-          cMapUrl: `${PDFJS_ASSETS}/cmaps/`,
-          cMapPacked: true,
-          standardFontDataUrl: `${PDFJS_ASSETS}/standard_fonts/`,
-          wasmUrl: `${PDFJS_ASSETS}/wasm/`,
-          iccUrl: `${PDFJS_ASSETS}/iccs/`,
-          enableXfa: false,
-          disableWorkerRendering: true,
-        });
-        return task.promise;
-      })
-      .then((pdf) => {
-        if (!pdf || settled) return; // superseded; the cleanup/timeout destroys the task
-        settled = true;
-        clearTimeout(timeout);
-        totalRef.current = pdf.numPages;
-        const startPage = clampPage(initial.page, pdf.numPages);
-        pageRef.current = startPage;
-        setPage(startPage);
-        setNumPages(pdf.numPages);
-        setDoc(pdf);
-        setPhase('ready');
-      })
-      .catch((err: unknown) => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timeout);
-        console.error('[WLA reader] Could not open book', err);
-        setError(describeLoadError(err));
-        setPhase('error');
-      });
-
-    return () => {
-      settled = true;
-      clearTimeout(slowTimer);
-      clearTimeout(timeout);
-      const pending = prerenderRef.current;
-      if (pending) { pending.task.cancel(); freeCanvas(pending.canvas); prerenderRef.current = null; }
-      touched.clear();
-      // Destroys the document and aborts its network requests; the shared worker stays up.
-      if (task) void task.destroy();
-    };
-  }, [fileUrl, attempt, initial.page]);
-
-  // 2. Track the reading area size (rotation, focus mode, fullscreen, window resize).
+  // Track the reading area size (rotation, focus mode, fullscreen, window resize).
   useEffect(() => {
     const el = scrollerRef.current;
     if (!el) return;
@@ -324,118 +191,57 @@ function ReaderInner({ bookId, title, author, backHref }: { bookId: string; titl
     };
   }, []);
 
-  // 3. Render only the current page; reuse the pre-rendered next page when it matches.
-  useEffect(() => {
-    if (!doc || stage.w === 0 || stage.h === 0) return;
-    let cancelled = false;
-    let task: RenderTask | null = null;
-    let pending: HTMLCanvasElement | null = null;
-    let prefetchTimer: ReturnType<typeof setTimeout> | null = null;
-    const holder = holderRef.current;
-    const touched = touchedRef.current;
-    const busyTimer = setTimeout(() => { if (!cancelled) setPageBusy(true); }, 200);
+  const size = sizes[page - 1];
+  const scale = stage.w > 0 ? scaleFor(size, zoom, stage) : 0;
+  useEffect(() => { if (scale > 0) scaleRef.current = scale; }, [scale]);
 
-    const run = async () => {
-      const pdfPage = await doc.getPage(page);
-      if (cancelled) return;
-      const layout = layoutFor(pdfPage, zoom, stage);
-      const wantedKey = `${page}:${layout.key}`;
-      let canvas: HTMLCanvasElement | null = null;
+  const attempt = tries.page === page ? tries.count : 0;
+  const phoneSrc = pageImageUrl(bookId, version, page, PAGE_WIDTH) + (attempt ? `&try=${attempt}` : '');
+  const largeSrc = pageImageUrl(bookId, version, page, PAGE_WIDTH_LARGE);
+  const pageLoaded = loadedPage === page;
+  const pageError = failedPage === page && !pageLoaded;
 
-      const ready = prerenderRef.current;
-      if (ready && ready.key === wantedKey) {
-        prerenderRef.current = null;
-        try {
-          if (!ready.done) await ready.task.promise;
-          canvas = ready.canvas;
-        } catch {
-          freeCanvas(ready.canvas); // fall through and paint it now
-        }
-        if (cancelled) { freeCanvas(canvas); return; }
-      } else if (ready) {
-        ready.task.cancel();
-        freeCanvas(ready.canvas);
-        prerenderRef.current = null;
-      }
-
-      if (!canvas) {
-        const painted = paint(pdfPage, layout);
-        pending = painted.canvas;
-        task = painted.task;
-        await task.promise;
-        if (cancelled) return;
-        canvas = painted.canvas;
-        pending = null;
-      }
-
-      canvas.setAttribute('role', 'img');
-      canvas.setAttribute('aria-label', fmt(pageLabel.current, { n: page, total: doc.numPages }));
-      if (holder) {
-        holder.querySelectorAll('canvas').forEach((old) => freeCanvas(old));
-        holder.replaceChildren(canvas);
-      }
-      scaleRef.current = layout.scale;
-      setShownScale(layout.scale);
-      setPageError(false);
-
-      // Release decoded fonts/images of pages the student has moved away from.
-      touched.add(page);
-      for (const n of Array.from(touched)) {
-        if (Math.abs(n - page) <= 2) continue;
-        touched.delete(n);
-        void doc.getPage(n).then((p) => p.cleanup()).catch(() => undefined);
-      }
-
-      // Warm up the next page so "Next" is instant.
-      const next = page + 1;
-      if (next <= doc.numPages) {
-        prefetchTimer = setTimeout(() => {
-          if (cancelled) return;
-          void doc.getPage(next).then((nextPage) => {
-            if (cancelled) return;
-            const nextLayout = layoutFor(nextPage, zoom, stage);
-            const key = `${next}:${nextLayout.key}`;
-            if (prerenderRef.current?.key === key) return;
-            const painted = paint(nextPage, nextLayout);
-            const entry: Prerender = { key, canvas: painted.canvas, task: painted.task, done: false };
-            prerenderRef.current = entry;
-            touched.add(next);
-            painted.task.promise
-              .then(() => { entry.done = true; })
-              .catch(() => {
-                if (prerenderRef.current === entry) prerenderRef.current = null;
-                freeCanvas(entry.canvas);
-              });
-          }).catch(() => undefined);
-        }, PREFETCH_DELAY_MS);
-      }
-    };
-
-    run()
-      .catch((err: unknown) => {
-        if (cancelled || isCancelled(err)) return;
-        console.error('[WLA reader] Could not render page', page, err);
-        setPageError(true);
-      })
-      .finally(() => {
-        clearTimeout(busyTimer);
-        if (!cancelled) setPageBusy(false);
-      });
-
-    return () => {
-      cancelled = true;
-      clearTimeout(busyTimer);
-      if (prefetchTimer) clearTimeout(prefetchTimer);
-      task?.cancel();
-      freeCanvas(pending);
-    };
-  }, [doc, page, zoom, stage, renderNonce]);
-
-  // Free the displayed canvas when leaving the reader.
-  useEffect(() => {
-    const holder = holderRef.current;
-    return () => { holder?.querySelectorAll('canvas').forEach((c) => freeCanvas(c)); };
+  const tryAgain = useCallback(() => {
+    const current = pageRef.current;
+    setFailedPage(0);
+    setTries((prev) => ({ page: current, count: prev.page === current ? prev.count + 1 : 1 }));
   }, []);
+
+  // A picture that failed is asked for again by itself (weak Wi-Fi), then offers "Try again".
+  const retryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const onPageFailed = () => {
+    if (attempt >= AUTO_RETRIES) { setFailedPage(page); return; }
+    if (retryTimer.current) clearTimeout(retryTimer.current);
+    retryTimer.current = setTimeout(() => { if (pageRef.current === page) tryAgain(); }, RETRY_MS);
+  };
+  useEffect(() => () => { if (retryTimer.current) clearTimeout(retryTimer.current); }, []);
+
+  // Offer "Try again" when nothing arrives; the picture still appears if it comes later.
+  useEffect(() => {
+    if (pageLoaded) return;
+    const timer = setTimeout(() => setFailedPage(page), STALLED_MS);
+    return () => clearTimeout(timer);
+  }, [page, pageLoaded, attempt]);
+
+  // Once this page is visible, download its neighbours.
+  useEffect(() => {
+    if (!pageLoaded) return;
+    for (const n of [page + 1, page + 2, page - 1]) {
+      if (n >= 1 && n <= numPages) new Image().src = pageImageUrl(bookId, version, n, PAGE_WIDTH);
+    }
+  }, [bookId, version, page, pageLoaded, numPages]);
+
+  // Larger screens and zoomed pages: switch to the sharper picture when it is ready.
+  const wantsSharp = pageLoaded && scale > 0 && sharpSrc !== largeSrc && needsLargeImage(size[0] * scale, window.devicePixelRatio);
+  useEffect(() => {
+    if (!wantsSharp) return;
+    const image = new Image();
+    const timer = setTimeout(() => {
+      image.onload = () => setSharpSrc(largeSrc);
+      image.src = largeSrc;
+    }, SHARPEN_DELAY_MS);
+    return () => { clearTimeout(timer); image.onload = null; };
+  }, [wantsSharp, largeSrc]);
 
   // Flush position when the tab is hidden or closed (Safari may not run unmount cleanup).
   useEffect(() => {
@@ -451,9 +257,7 @@ function ReaderInner({ bookId, title, author, backHref }: { bookId: string; titl
   }, [flushProgress]);
 
   const goTo = useCallback((target: number) => {
-    const total = totalRef.current;
-    if (total < 1) return;
-    const next = clampPage(target, total);
+    const next = clampPage(target, numPages);
     if (next === pageRef.current) return;
     pageRef.current = next;
     setPage(next);
@@ -461,7 +265,7 @@ function ReaderInner({ bookId, title, author, backHref }: { bookId: string; titl
     scrollerRef.current?.scrollTo({ top: 0, left: 0 });
     if (saveTimer.current) clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(flushProgress, 800);
-  }, [flushProgress]);
+  }, [flushProgress, numPages]);
 
   const zoomBy = useCallback((factor: number) => {
     setZoom((current) => {
@@ -477,7 +281,6 @@ function ReaderInner({ bookId, title, author, backHref }: { bookId: string; titl
 
   // Keyboard: arrows / Page Up / Page Down turn pages, + and - zoom.
   useEffect(() => {
-    if (phase !== 'ready') return;
     function onKey(event: KeyboardEvent) {
       const target = event.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
@@ -486,13 +289,13 @@ function ReaderInner({ bookId, title, author, backHref }: { bookId: string; titl
       if (key === 'ArrowRight' || key === 'PageDown') { event.preventDefault(); goTo(pageRef.current + 1); }
       else if (key === 'ArrowLeft' || key === 'PageUp') { event.preventDefault(); goTo(pageRef.current - 1); }
       else if (key === 'Home') { event.preventDefault(); goTo(1); }
-      else if (key === 'End') { event.preventDefault(); goTo(totalRef.current); }
+      else if (key === 'End') { event.preventDefault(); goTo(numPages); }
       else if (key === '+' || key === '=') { event.preventDefault(); zoomBy(1.2); }
       else if (key === '-') { event.preventDefault(); zoomBy(1 / 1.2); }
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [phase, goTo, zoomBy]);
+  }, [goTo, numPages, zoomBy]);
 
   // Horizontal swipe turns the page (only when the page isn't scrolled sideways).
   const onTouchStart = (event: React.TouchEvent) => {
@@ -525,15 +328,6 @@ function ReaderInner({ bookId, title, author, backHref }: { bookId: string; titl
     else el.webkitRequestFullscreen?.();
   };
 
-  const retry = () => {
-    setDoc(null);
-    setError(null);
-    setPageError(false);
-    setPageBusy(false);
-    setPhase('loading');
-    setAttempt((n) => n + 1);
-  };
-
   const submitPage = (event: React.FormEvent) => {
     event.preventDefault();
     const value = Number(pageDraft);
@@ -543,19 +337,18 @@ function ReaderInner({ bookId, title, author, backHref }: { bookId: string; titl
   };
 
   // Reading tracking for signed-in students ("Who's reading?"); anonymous reading is not tracked.
-  const tracking = useReadingTracker({ bookId, page, numPages, ready: phase === 'ready' });
+  const tracking = useReadingTracker({ bookId, page, numPages, ready: pageLoaded });
   useIdleSignOut(tracking.signedIn, () => setSignedOutNotice(true));
   // A signed-in student resumes from their own saved page (siblings may share this iPad).
   const resumedFromServer = useRef(false);
   useEffect(() => {
-    if (phase !== 'ready' || resumedFromServer.current || !tracking.serverPage) return;
+    if (requestedPage !== null || resumedFromServer.current || !tracking.serverPage) return;
     resumedFromServer.current = true;
     if (tracking.serverPage !== pageRef.current) { goTo(tracking.serverPage); setResumeNotice(tracking.serverPage); }
-  }, [phase, tracking.serverPage, goTo]);
+  }, [requestedPage, tracking.serverPage, goTo]);
 
   const percent = progressPercent({ page, numPages });
-  const ready = phase === 'ready';
-  const zoomLabel = shownScale > 0 ? `${Math.round(shownScale * 100)}%` : '–';
+  const zoomLabel = scale > 0 ? `${Math.round(scale * 100)}%` : '–';
 
   return (
     <div ref={rootRef} className={`wla-reader${focus ? ' wla-reader-focus' : ''}`}>
@@ -591,49 +384,34 @@ function ReaderInner({ bookId, title, author, backHref }: { bookId: string; titl
           onContextMenu={(event) => event.preventDefault()}
         >
           <div className="wla-page-wrap">
-            <div ref={holderRef} className="wla-page-holder" />
+            {scale > 0 && (
+              // eslint-disable-next-line @next/next/no-img-element -- already sized by our server
+              <img
+                key={`${page}:${attempt}`}
+                className="wla-page-image"
+                src={sharpSrc === largeSrc ? largeSrc : phoneSrc}
+                style={{ width: Math.floor(size[0] * scale), height: Math.floor(size[1] * scale) }}
+                alt={fmt(t.pageOf, { n: page, total: numPages })}
+                draggable={false}
+                onLoad={() => { setLoadedPage(page); setFailedPage(0); }}
+                onError={onPageFailed}
+              />
+            )}
           </div>
         </div>
 
-        {(phase === 'loading' || phase === 'slow') && (
-          <div className="wla-reader-overlay" role="status">
-            <div className="wla-spinner" />
-            <p>{t.openingYours}</p>
-            {phase === 'slow' && (
-              <>
-                <small>{t.slow}</small>
-                <button type="button" className="wla-button wla-button-light" onClick={retry}><RefreshCw size={18} aria-hidden="true" /> {m.common.tryAgain}</button>
-              </>
-            )}
-          </div>
+        {!pageLoaded && !pageError && (
+          <div key={page} className="wla-page-status wla-page-status-wait" role="status"><span className="wla-spinner wla-spinner-small" /> {fmt(t.loadingPage, { n: page })}</div>
         )}
 
-        {phase === 'error' && (
-          <div className="wla-reader-overlay wla-reader-error" role="alert">
-            <AlertTriangle size={40} aria-hidden="true" />
-            <h2>{t.errTitle}</h2>
-            <p>{error ? t[error.code] : ''}</p>
-            <div className="wla-reader-error-actions">
-              <button type="button" className="wla-button wla-button-gold" onClick={retry}><RefreshCw size={18} aria-hidden="true" /> {m.common.tryAgain}</button>
-              <Link href={backHref} className="wla-button wla-button-light">{t.backToBook}</Link>
-              <Link href={path('/library')} className="wla-button wla-button-light">{t.library}</Link>
-            </div>
-            {error?.detail && <small className="wla-reader-detail">{fmt(t.details, { detail: error.detail })}</small>}
-          </div>
-        )}
-
-        {ready && pageBusy && !pageError && (
-          <div className="wla-page-status" role="status"><span className="wla-spinner wla-spinner-small" /> {fmt(t.loadingPage, { n: page })}</div>
-        )}
-
-        {ready && pageError && (
+        {pageError && (
           <div className="wla-page-status wla-page-status-error" role="alert">
             {fmt(t.pageFailed, { n: page })}
-            <button type="button" onClick={() => { setPageError(false); setRenderNonce((n) => n + 1); }}>{m.common.tryAgain}</button>
+            <button type="button" onClick={tryAgain}>{m.common.tryAgain}</button>
           </div>
         )}
 
-        {ready && resumeNotice > 1 && (
+        {resumeNotice > 1 && (
           <div className="wla-toast" role="status">
             <span>{fmt(t.continuing, { n: resumeNotice })}</span>
             <button type="button" onClick={() => { goTo(1); setResumeNotice(0); }}>{t.startOver}</button>
@@ -692,7 +470,7 @@ function ReaderInner({ bookId, title, author, backHref }: { bookId: string; titl
       <footer className="wla-reader-bar wla-reader-bottom" aria-label={t.controls}>
         {/* Page order follows the PDF, not the interface language, so this stays left-to-right. */}
         <div className="wla-reader-nav" dir="ltr">
-          <button type="button" className="wla-nav-button" onClick={() => goTo(page - 1)} disabled={!ready || page <= 1} aria-label={t.previousPage}>
+          <button type="button" className="wla-nav-button" onClick={() => goTo(page - 1)} disabled={page <= 1} aria-label={t.previousPage}>
             <ChevronLeft size={26} aria-hidden="true" /><span>{t.previous}</span>
           </button>
           <form className="wla-page-form" onSubmit={submitPage}>
@@ -705,30 +483,30 @@ function ReaderInner({ bookId, title, author, backHref }: { bookId: string; titl
               pattern="[0-9]*"
               enterKeyHint="go"
               autoComplete="off"
-              disabled={!ready}
+             
               value={pageDraft ?? String(page)}
               onFocus={(event) => { setPageDraft(String(page)); event.currentTarget.select(); }}
               onChange={(event) => setPageDraft(event.target.value.replace(/\D/g, '').slice(0, 5))}
               onBlur={() => setPageDraft(null)}
             />
-            <span aria-live="polite">{fmt(t.of, { total: numPages || '…' })}</span>
+            <span aria-live="polite">{fmt(t.of, { total: numPages })}</span>
           </form>
-          <button type="button" className="wla-nav-button" onClick={() => goTo(page + 1)} disabled={!ready || (numPages > 0 && page >= numPages)} aria-label={t.nextPage}>
+          <button type="button" className="wla-nav-button" onClick={() => goTo(page + 1)} disabled={page >= numPages} aria-label={t.nextPage}>
             <span>{t.next}</span><ChevronRight size={26} aria-hidden="true" />
           </button>
         </div>
         <div className="wla-reader-tools">
-          <button type="button" className="wla-chip wla-chip-icon" onClick={() => zoomBy(1 / 1.2)} disabled={!ready || shownScale <= MIN_SCALE} aria-label={t.zoomOut}><ZoomOut size={20} aria-hidden="true" /></button>
+          <button type="button" className="wla-chip wla-chip-icon" onClick={() => zoomBy(1 / 1.2)} disabled={scale <= MIN_SCALE} aria-label={t.zoomOut}><ZoomOut size={20} aria-hidden="true" /></button>
           <span className="wla-zoom-value" aria-label={fmt(t.zoom, { value: zoomLabel })}>{zoomLabel}</span>
-          <button type="button" className="wla-chip wla-chip-icon" onClick={() => zoomBy(1.2)} disabled={!ready || shownScale >= MAX_SCALE} aria-label={t.zoomIn}><ZoomIn size={20} aria-hidden="true" /></button>
-          <button type="button" className={`wla-chip${zoom === 'page-width' ? ' is-active' : ''}`} onClick={() => setFit('page-width')} disabled={!ready} aria-pressed={zoom === 'page-width'}>{t.fitWidth}</button>
-          <button type="button" className={`wla-chip${zoom === 'page-fit' ? ' is-active' : ''}`} onClick={() => setFit('page-fit')} disabled={!ready} aria-pressed={zoom === 'page-fit'}>{t.fitPage}</button>
-          <button type="button" className="wla-chip" onClick={() => toggleBookmarkFor(bookId, page, numPages)} disabled={!ready} aria-pressed={isBookmarked}>
+          <button type="button" className="wla-chip wla-chip-icon" onClick={() => zoomBy(1.2)} disabled={scale >= MAX_SCALE} aria-label={t.zoomIn}><ZoomIn size={20} aria-hidden="true" /></button>
+          <button type="button" className={`wla-chip${zoom === 'page-width' ? ' is-active' : ''}`} onClick={() => setFit('page-width')} aria-pressed={zoom === 'page-width'}>{t.fitWidth}</button>
+          <button type="button" className={`wla-chip${zoom === 'page-fit' ? ' is-active' : ''}`} onClick={() => setFit('page-fit')} aria-pressed={zoom === 'page-fit'}>{t.fitPage}</button>
+          <button type="button" className="wla-chip" onClick={() => toggleBookmarkFor(bookId, page, numPages)} aria-pressed={isBookmarked}>
             {isBookmarked ? <BookmarkCheck size={18} aria-hidden="true" /> : <Bookmark size={18} aria-hidden="true" />}
             {isBookmarked ? t.bookmarked : t.bookmark}
           </button>
           <button type="button" className="wla-chip" onClick={() => setBookmarksOpen(true)}>{t.savedPages}{bookmarks.length ? ` (${bookmarks.length})` : ''}</button>
-          <button type="button" className="wla-chip" onClick={() => setFocus(true)} disabled={!ready}>{t.focus}</button>
+          <button type="button" className="wla-chip" onClick={() => setFocus(true)}>{t.focus}</button>
         </div>
       </footer>
     </div>

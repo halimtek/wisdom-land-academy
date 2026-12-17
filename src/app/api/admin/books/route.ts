@@ -1,6 +1,7 @@
 import * as z from 'zod';
-import { NextResponse } from 'next/server';
+import { after, NextResponse } from 'next/server';
 import { localizedJson } from '@/i18n/server';
+import { prepareBookPages, removeBookPages } from '@/lib/book-pages';
 import { MAX_PDF_BYTES } from '@/lib/book-security.mjs';
 import { getCurrentUser } from '@/lib/auth';
 import { roleIsAllowed } from '@/lib/auth-policy.mjs';
@@ -11,6 +12,12 @@ import { removeObjectQuietly, StorageTimeoutError } from '@/lib/storage';
 import { acceptUpload, hasUpload, UploadRejectedError } from '@/lib/uploads';
 
 const MAX_MULTIPART_BYTES = MAX_PDF_BYTES + 1024 * 1024;
+// After a new PDF is saved, its first pages are turned into pictures in the background
+// so the book opens at once. Remaining pages are made when first opened.
+const PREPARE_MS = 40_000;
+function preparePagesLater(filePath: string) {
+  after(() => prepareBookPages(filePath, { maxMs: PREPARE_MS }).catch((error) => console.error(`[admin/books] Could not prepare the pages of ${filePath}`, error)));
+}
 const MetadataSchema = z.object({
   title: z.string().trim().min(2).max(180),
   author: z.string().trim().max(120),
@@ -162,7 +169,11 @@ export async function POST(request: Request) {
       }
       committed = true;
       // Replaced files are removed only after the database points at the new ones.
-      for (const oldKey of outcome.removeAfterCommit) await removeObjectQuietly(oldKey, `book ${existingBook.id} file replaced`);
+      for (const oldKey of outcome.removeAfterCommit) {
+        if (oldKey.toLowerCase().endsWith('.pdf')) await removeBookPages(oldKey);
+        await removeObjectQuietly(oldKey, `book ${existingBook.id} file replaced`);
+      }
+      if (generatedPath) preparePagesLater(generatedPath);
       revalidatePublicPages();
       return NextResponse.json({ id: outcome.row.id, message: 'Book updated.' });
     }
@@ -188,6 +199,7 @@ export async function POST(request: Request) {
       return row;
     });
     committed = true;
+    preparePagesLater(generatedPath!);
     revalidatePublicPages();
     return NextResponse.json({ id: created.id, message: 'Book added.' }, { status: 201 });
   } catch (error) {

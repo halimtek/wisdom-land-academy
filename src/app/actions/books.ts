@@ -3,6 +3,7 @@
 import * as z from 'zod';
 import { parsePublicationRequest, storageKeysToRemove } from '@/lib/admin-books.mjs';
 import { requireRole } from '@/lib/auth';
+import { removeBookPages } from '@/lib/book-pages';
 import { removeObject } from '@/lib/storage';
 import { localizeResult } from '@/i18n/server';
 import { prisma } from '@/lib/prisma';
@@ -100,6 +101,7 @@ async function deleteBookByIdImpl(bookId: unknown): Promise<BookActionState> {
   const failed: string[] = [];
   for (const key of storageKeysToRemove(book, (key) => counts.get(key) ?? 1)) {
     try {
+      if (key === book.filePath) await removeBookPages(key);
       await removeObject(key);
     } catch (error) {
       failed.push(key);
