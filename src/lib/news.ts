@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { excerpt, newsDate, readingMinutes, sortNews } from '@/lib/news-format.mjs';
+import { mediaUrl } from '@/lib/media-url.mjs';
 import { prisma } from '@/lib/prisma';
 
 export type NewsStory = {
@@ -27,7 +28,7 @@ function toStory(row: Row): NewsStory {
     body: row.body,
     excerpt: excerpt(row.summary, row.body),
     // Served only while the story is published (see /api/site-media).
-    imageUrl: row.imagePath ? `/api/site-media/content-${encodeURIComponent(row.id)}` : null,
+    imageUrl: row.imagePath ? mediaUrl(`content-${row.id}`, row.imagePath) : null,
     imageAlt: row.imageAlt || row.title,
     date: newsDate(row),
     updatedAt: row.updatedAt,

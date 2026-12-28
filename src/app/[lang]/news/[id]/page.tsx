@@ -74,7 +74,7 @@ export default async function NewsStoryPage({ params }: PageProps<'/[lang]/news/
 
         {story.imageUrl && (
           <figure className="news-figure">
-            <Image src={story.imageUrl} alt={story.imageAlt} width={1200} height={750} sizes="(max-width: 900px) 100vw, 900px" priority unoptimized />
+            <Image src={story.imageUrl} alt={story.imageAlt} width={1200} height={750} sizes="(max-width: 1000px) 100vw, 980px" priority />
             {showCaption && <figcaption dir="auto">{story.imageAlt}</figcaption>}
           </figure>
         )}

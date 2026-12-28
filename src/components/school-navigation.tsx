@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { LanguageSwitcher, useI18n } from '@/i18n/client';
 import { splitLocale } from '@/i18n/locales.mjs';
+import { mediaUrl } from '@/lib/media-url.mjs';
 import type { Messages } from '@/i18n/messages/en';
 
 const navigation: { href: string; label: keyof Messages['nav'] }[] = [
@@ -101,11 +102,10 @@ export function SchoolNavigation({
             aria-label={m.nav.homeLabel}
           >
             <Image
-              src={logoImagePath ? '/api/site-media/logo' : '/images/wla-emblem.png'}
+              src={logoImagePath ? mediaUrl('logo', logoImagePath) : '/images/wla-emblem.png'}
               alt={logoImageAlt || m.common.schoolName}
               width={58}
               height={58}
-              unoptimized={Boolean(logoImagePath)}
               priority
             />
 

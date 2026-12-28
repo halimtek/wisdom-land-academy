@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { roleIsAllowed } from '@/lib/auth-policy.mjs';
+import { mediaVersion, parseMediaKey } from '@/lib/media-url.mjs';
 import { prisma } from '@/lib/prisma';
 import { isSafeSchoolImagePath } from '@/lib/school-content-security.mjs';
 import { readObject, statObject } from '@/lib/storage';
@@ -10,7 +11,8 @@ type MediaFile = { imagePath: string; size: number; headers: Record<string, stri
 const notFound = (message = 'Image not found.') => NextResponse.json({ error: message }, { status: 404 });
 
 /** Looks up the image for `key`, applies access rules, and checks the stored file. */
-async function findMedia(key: string): Promise<MediaFile | Response> {
+async function findMedia(requested: string): Promise<MediaFile | Response> {
+  const { key, version } = parseMediaKey(requested);
   let imagePath: string | null = null;
   let publicCover = false;
   if (key === 'logo' || key === 'hero') {
@@ -34,6 +36,8 @@ async function findMedia(key: string): Promise<MediaFile | Response> {
     return notFound();
   }
   if (!imagePath) return notFound();
+  // Only the current version exists; see src/lib/media-url.mjs.
+  if (version !== null && version !== mediaVersion(imagePath)) return notFound();
 
   try {
     if (!isSafeSchoolImagePath(imagePath)) throw new Error('Unsafe school image path.');

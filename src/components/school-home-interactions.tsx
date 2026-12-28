@@ -68,7 +68,7 @@ export function SchoolExperienceGallery({ items }: { items: SchoolGalleryItem[] 
     </div>
     <div className="school-gallery-track" ref={trackRef} tabIndex={0} onKeyDown={handleKeyDown} aria-label={m.gallery.slides}>
       {items.map((item, index) => <article className="school-gallery-slide" key={item.id} role="group" aria-roledescription="slide" aria-label={fmt(m.gallery.slideOf, { n: index + 1, total: items.length })}>
-        <Image src={item.imageUrl} alt={item.imageAlt} width={760} height={560} sizes="(max-width: 700px) 86vw, (max-width: 1100px) 54vw, 38vw" unoptimized />
+        <Image src={item.imageUrl} alt={item.imageAlt} width={760} height={560} sizes="(max-width: 700px) 86vw, (max-width: 1100px) 54vw, 38vw" />
         <div className="school-gallery-slide-copy"><span>{item.category}</span><h3 dir="auto">{item.title}</h3>{item.summary && <p dir="auto">{item.summary}</p>}<Link href={item.href}>{m.gallery.explore} {item.category.toLocaleLowerCase(locale)} <ArrowRight size={15} className="flip-rtl" /></Link></div>
       </article>)}
     </div>

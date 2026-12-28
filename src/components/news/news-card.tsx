@@ -34,7 +34,7 @@ export function NewsCard({ story, href, m, intl, variant = 'card', headingLevel 
       {(story.imageUrl || variant !== 'lead') && (
         <div className="news-card-media">
           {story.imageUrl
-            ? <Image src={story.imageUrl} alt="" width={variant === 'lead' ? 1100 : 640} height={variant === 'lead' ? 700 : 400} sizes={variant === 'lead' ? '(max-width: 900px) 100vw, 60vw' : '(max-width: 700px) 100vw, 33vw'} priority={variant === 'lead'} unoptimized />
+            ? <Image src={story.imageUrl} alt="" width={variant === 'lead' ? 1100 : 640} height={variant === 'lead' ? 700 : 400} sizes={variant === 'lead' ? '(max-width: 900px) 100vw, 60vw' : '(max-width: 700px) 100vw, 33vw'} priority={variant === 'lead'} />
             : <span className="news-card-placeholder" aria-hidden="true">WLA</span>}
         </div>
       )}

@@ -10,6 +10,7 @@ import {
 import { getI18n } from '@/i18n/page';
 import { NewsCard } from '@/components/news/news-card';
 import { publishedNews } from '@/lib/news';
+import { mediaUrl } from '@/lib/media-url.mjs';
 import { prisma } from '@/lib/prisma';
 import '@/components/news/news.css';
 import {
@@ -55,7 +56,7 @@ export default async function HomePage() {
       category: item.category,
       title: item.title,
       summary: item.summary,
-      imageUrl: `/api/site-media/content-${encodeURIComponent(item.id)}`,
+      imageUrl: mediaUrl(`content-${item.id}`, item.imagePath),
       imageAlt: item.imageAlt || item.title,
       href: item.href,
     }));
