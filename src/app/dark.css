@@ -1,0 +1,197 @@
+/* =========================================================================
+   Website colours: the navy of the home page opening on every page.
+   Loaded after globals.css and site.css, which keep the layout. Change the
+   colours here (the --dk-* values). Printing keeps dark text on white paper.
+   ========================================================================= */
+@media screen {
+  /* Page */
+  :root { --dk-page: #001030; --dk-card: #0b1d42; --dk-raised: #15294f; --dk-line: #ffffff24; --dk-text: #fff; --dk-body: #cdd6e6; --dk-muted: #b0bdd3; --dk-good: #7fd8a8; --dk-bad: #ff9d92; --dk-shadow: 0 10px 28px #00000040; }
+  body { background: var(--dk-page); }
+  body .school-site, body .login-shell, body .wla-not-found, body .wla-lib, body .wla-details { background: var(--dk-page); color: var(--dk-text); color-scheme: dark; }
+
+  /* Section backgrounds: every page uses the one navy of the home page opening */
+  body .school-site .school-home-tinted, body .school-site .school-explore-section, body .school-site .school-home-staff, body .school-site .school-contact-band, body .school-site .news-section, body .school-site .news-more, body .school-site .news-article { background: transparent; }
+  body .school-site .school-contact-band, body .school-site .news-more, body .school-site .school-academics-band { border-top: 1px solid var(--dk-line); }
+  body .school-site .school-academics-band { background: linear-gradient(110deg, var(--dk-page), var(--wla-blue)); }
+  /* The home photo fades into the page instead of ending in a hard edge. */
+  body .school-site .school-home-hero::after { position: absolute; z-index: 1; inset: auto 0 -1px; height: 140px; background: linear-gradient(#00103000, var(--dk-page) 96%); content: ""; pointer-events: none; }
+
+  /* Headings, text and links */
+  body .school-site .school-section-heading h2, body .school-site .school-story-section h2, body .school-site .school-contact-band h2, body .school-site .school-contact-note h2, body .school-site .school-content-card h3, body .school-site .school-empty-card h3, body .school-site .grade-level-card h3, body .school-site .school-library-banner h2, body .school-site .school-story-copy h3, body .school-site .school-story-copy strong, body .school-site .school-contact-details p, body .school-site .school-explore-card, body .school-site .news-section-title, body .school-site .news-card-title, body .school-site .news-article-head h1, body .school-site .news-source, body .school-site .news-share-label, body .school-site .news-more-head h2 { color: var(--dk-text); }
+  body .school-site .school-section-heading p, body .school-site .school-story-copy, body .school-site .school-content-card p, body .school-site .school-empty-card p, body .school-site .school-library-banner p, body .school-site .school-contact-note p, body .school-site .school-explore-description, body .school-site .school-home-book small, body .school-site .school-home-book-empty, body .school-site .news-card-excerpt, body .school-site .news-standfirst, body .school-site .news-body { color: var(--dk-body); }
+  body .school-site .school-content-role, body .school-site .news-meta, body .school-site .news-breadcrumb, body .school-site .news-updated, body .school-site .news-figure figcaption { color: var(--dk-muted); }
+  body .school-site .school-eyebrow, body .school-site .school-text-link, body .school-site .school-text-link:hover, body .school-site .school-tagline, body .school-site .school-content-card .school-content-date, body .school-site .school-content-card .school-content-person, body .school-site .school-explore-eyebrow, body .school-site .school-explore-index, body .school-site .school-library-banner .school-eyebrow, body .school-site .school-contact-note .school-eyebrow, body .school-site .school-home-book span, body .school-site .school-contact-details span, body .school-site .grade-level-card small, body .school-site .news-meta time, body .school-site .news-card-more, body .school-site .news-breadcrumb a, body .school-site .news-article-head .school-eyebrow, body .school-site .news-back, body .school-site .news-more-head a { color: var(--wla-gold-light); }
+  body .school-site .news-section-title, body .school-site .news-more-head { border-color: var(--wla-gold); }
+  body .school-site .news-byline, body .school-site .news-article-foot { border-color: var(--dk-line); }
+
+  /* Cards */
+  body .school-site .school-content-card, body .school-site .school-empty-card, body .school-site .school-explore-card, body .school-site .school-home-book, body .school-site .school-library-banner, body .school-site .school-contact-details > div, body .school-site .school-contact-note, body .school-site .grade-level-card, body .school-site .school-story-mark, body .school-site .news-card, body .school-site .school-quick-links { border-color: var(--dk-line); background: var(--dk-card); box-shadow: var(--dk-shadow); }
+  body .school-site .school-explore-card, body .school-site .school-contact-note, body .school-site .news-card-lead-text { border-top-color: var(--wla-gold); }
+  body .school-site .school-content-card:hover, body .school-site .school-home-book:hover, body .school-site .news-card:hover, body .school-site .school-explore-card:hover { border-color: var(--wla-gold); }
+  body .school-site .school-home-book, body .school-site .school-story-mark, body .school-site .school-quick-links a { color: var(--dk-text); }
+  body .school-site .school-explore-icon, body .school-site .school-contact-details > div > svg, body .school-site .grade-level-card > span, body .school-site .school-empty-mark, body .school-site .school-library-icon, body .school-site .school-explore-arrow, body .school-site .school-quick-icon { background: var(--dk-raised); color: var(--wla-gold-light); }
+  body .school-site .school-quick-links a + a { border-color: var(--dk-line); }
+  body .school-site .school-quick-links a:hover { background: var(--dk-raised); }
+  body .school-site .school-quick-links small { color: var(--dk-muted); }
+
+  /* Buttons and tabs */
+  body .school-site .school-button-light { background: var(--wla-gold); color: var(--wla-navy); }
+  body .school-site .school-button-light:hover { background: var(--wla-gold-light); }
+  body .school-site .school-tabs { background: var(--dk-card); }
+  body .school-site .school-tabs button { color: var(--dk-body); }
+  body .school-site .school-tabs button:hover { color: var(--dk-text); }
+  body .school-site .school-tabs button[aria-selected="true"] { background: var(--wla-gold); color: var(--wla-navy); }
+  body .school-site .news-share-button { border-color: var(--dk-line); background: var(--dk-card); color: var(--dk-text); }
+  body .school-site .news-share-button:hover { border-color: var(--wla-gold); background: var(--dk-raised); }
+
+  /* Language menu */
+  body :is(.school-site, .wla-lib, .wla-details, .login-shell, .wla-not-found) .lang-menu-button { background: #ffffff1f; color: var(--dk-text); }
+  body :is(.school-site, .wla-lib, .wla-details, .login-shell, .wla-not-found) .lang-menu-button:hover, body :is(.school-site, .wla-lib, .wla-details, .login-shell, .wla-not-found) .lang-menu-button[aria-expanded="true"] { border-color: #ffffff66; background: #ffffff33; }
+  body :is(.school-site, .wla-lib, .wla-details, .login-shell, .wla-not-found) .lang-menu-list { border-color: var(--dk-line); background: var(--dk-card); box-shadow: 0 18px 44px #00000080; }
+  body :is(.school-site, .wla-lib, .wla-details, .login-shell, .wla-not-found) .lang-menu-item { color: var(--dk-text); }
+  body :is(.school-site, .wla-lib, .wla-details, .login-shell, .wla-not-found) .lang-menu-item:hover, body :is(.school-site, .wla-lib, .wla-details, .login-shell, .wla-not-found) .lang-menu-item:focus-visible { background: var(--dk-raised); }
+  body :is(.school-site, .wla-lib, .wla-details, .login-shell, .wla-not-found) .lang-menu-heading, body :is(.school-site, .wla-lib, .wla-details, .login-shell, .wla-not-found) .lang-menu-item-code { color: var(--dk-muted); }
+
+  /* Login, password reset and "page not found" */
+  body :is(.login-shell, .wla-not-found) h1, body :is(.login-shell, .wla-not-found) h2, body :is(.login-shell, .wla-not-found) .mobile-brand, body :is(.login-shell, .wla-not-found) .login-form label { color: var(--dk-text); }
+  body :is(.login-shell, .wla-not-found) .welcome-label, body :is(.login-shell, .wla-not-found) .wla-not-found-code, body :is(.login-shell, .wla-not-found) .login-forgot, body :is(.login-shell, .wla-not-found) .login-library-link { color: var(--wla-gold-light); }
+  body :is(.login-shell, .wla-not-found) .login-intro, body :is(.login-shell, .wla-not-found) p { color: var(--dk-body); }
+  body :is(.login-shell, .wla-not-found) .login-help, body :is(.login-shell, .wla-not-found) .panel-footer, body :is(.login-shell, .wla-not-found) .login-field-hint { color: var(--dk-muted); }
+  body :is(.login-shell, .wla-not-found) .input-wrap { border-color: var(--dk-line); background: var(--dk-card); color: var(--dk-muted); }
+  body :is(.login-shell, .wla-not-found) .input-wrap input { color: var(--dk-text); }
+  body :is(.login-shell, .wla-not-found) .input-wrap input::placeholder { color: #93a2bd; }
+  body :is(.login-shell, .wla-not-found) .reveal-button { color: var(--dk-muted); }
+  body :is(.login-shell, .wla-not-found) .input-wrap input:-webkit-autofill { -webkit-text-fill-color: #fff; box-shadow: 0 0 0 40px var(--dk-card) inset; }
+  body :is(.login-shell, .wla-not-found) .submit-button { background: var(--wla-gold); color: var(--wla-navy); }
+  body :is(.login-shell, .wla-not-found) .submit-button:hover { background: var(--wla-gold-light); }
+  body :is(.login-shell, .wla-not-found) .form-error { color: var(--dk-bad); }
+
+  /* Digital Library, My reading, worksheets and tests */
+  body .wla-lib, body .wla-details { --ink: #e9eef7; --muted: #b0bdd3; --line: #ffffff24; --ivory: #001030; --paper: #001030; }
+  body :is(.wla-lib, .wla-details, .wla-reader) .wla-eyebrow, body :is(.wla-lib, .wla-details, .wla-reader) .wla-back-link, body :is(.wla-lib, .wla-details, .wla-reader) .wla-card-info p, body :is(.wla-lib, .wla-details, .wla-reader) .wr-link, body :is(.wla-lib, .wla-details, .wla-reader) .wr-back, body :is(.wla-lib, .wla-details, .wla-reader) .wr-chart-goal b, body :is(.wla-lib, .wla-details, .wla-reader) .lr-due, body :is(.wla-lib, .wla-details, .wla-reader) .lr-question-head strong { color: var(--wla-gold-light) !important; }
+  body :is(.wla-lib, .wla-details, .wla-reader) .wla-section-head h2, body :is(.wla-lib, .wla-details, .wla-reader) .wla-card-info h3, body :is(.wla-lib, .wla-details, .wla-reader) .wla-empty h2, body :is(.wla-lib, .wla-details, .wla-reader) .wla-details-body h1, body :is(.wla-lib, .wla-details, .wla-reader) .wr-bar-text strong, body :is(.wla-lib, .wla-details, .wla-reader) .wr-me-head h1, body :is(.wla-lib, .wla-details, .wla-reader) .wr-me-card h2, body :is(.wla-lib, .wla-details, .wla-reader) .wr-me-empty h1, body :is(.wla-lib, .wla-details, .wla-reader) .wr-stat strong, body :is(.wla-lib, .wla-details, .wla-reader) .wr-chart-col em, body :is(.wla-lib, .wla-details, .wla-reader) .wr-me-books strong, body :is(.wla-lib, .wla-details, .wla-reader) .wr-me-finished strong, body :is(.wla-lib, .wla-details, .wla-reader) .lr-head h1, body :is(.wla-lib, .wla-details, .wla-reader) .lr-section h2, body :is(.wla-lib, .wla-details, .wla-reader) .lr-card strong, body :is(.wla-lib, .wla-details, .wla-reader) .lr-overview h1, body :is(.wla-lib, .wla-details, .wla-reader) .lr-attempts strong, body :is(.wla-lib, .wla-details, .wla-reader) .lr-runner-head h1, body :is(.wla-lib, .wla-details, .wla-reader) .lr-prompt, body :is(.wla-lib, .wla-details, .wla-reader) .lr-progress, body :is(.wla-lib, .wla-details, .wla-reader) .lr-confirm p { color: var(--dk-text); }
+  body :is(.wla-lib, .wla-details, .wla-reader) .wla-lib-hero { border: 1px solid var(--dk-line); background: radial-gradient(ellipse at 88% 10%, #203868 0, transparent 60%), var(--dk-card); }
+  body :is(.wla-lib, .wla-details, .wla-reader) .wla-card, body :is(.wla-lib, .wla-details, .wla-reader) .wla-details-card, body :is(.wla-lib, .wla-details, .wla-reader) .wr-bar, body :is(.wla-lib, .wla-details, .wla-reader) .wr-stat, body :is(.wla-lib, .wla-details, .wla-reader) .wr-me-card, body :is(.wla-lib, .wla-details, .wla-reader) .lr-card, body :is(.wla-lib, .wla-details, .wla-reader) .lr-overview, body :is(.wla-lib, .wla-details, .wla-reader) .lr-question, body :is(.wla-lib, .wla-details, .wla-reader) .lr-review-item { border-color: var(--dk-line); background: var(--dk-card); }
+  body :is(.wla-lib, .wla-details, .wla-reader) :is(.lr-review-item.is-right) { border-inline-start-color: #1f9d55; }
+  body :is(.wla-lib, .wla-details, .wla-reader) :is(.lr-review-item.is-wrong) { border-inline-start-color: #d64545; }
+  body :is(.wla-lib, .wla-details, .wla-reader) :is(.lr-review-item.is-partial) { border-inline-start-color: #d0a050; }
+  body :is(.wla-lib, .wla-details, .wla-reader) :is(.lr-review-item.is-pending) { border-inline-start-color: #6b7fa8; }
+  body :is(.wla-lib, .wla-details, .wla-reader) .wla-card-cover, body :is(.wla-lib, .wla-details, .wla-reader) .wla-details-cover { background: var(--dk-raised); }
+  body :is(.wla-lib, .wla-details, .wla-reader) .wla-search, body :is(.wla-lib, .wla-details, .wla-reader) .wla-selects select, body :is(.wla-lib, .wla-details, .wla-reader) .lr-text { border: 1px solid #ffffff40; background: #001030; color: var(--dk-text); }
+  body :is(.wla-lib, .wla-details, .wla-reader) .wla-search input { color: var(--dk-text); }
+  body :is(.wla-lib, .wla-details, .wla-reader) .wla-search input::placeholder { color: #93a2bd; }
+  body :is(.wla-lib, .wla-details, .wla-reader) .wla-tabs, body :is(.wla-lib, .wla-details, .wla-reader) .wla-section-head h2 span, body :is(.wla-lib, .wla-details, .wla-reader) .wr-guest-icon, body :is(.wla-lib, .wla-details, .wla-reader) .lr-review-icon { background: var(--dk-raised); color: var(--dk-body); }
+  body :is(.wla-lib, .wla-details, .wla-reader) .wla-tabs button.is-active { background: var(--wla-gold); color: var(--wla-navy); }
+  body :is(.wla-lib, .wla-details, .wla-reader) .wla-progress-line { background: #ffffff33; }
+  body :is(.wla-lib, .wla-details, .wla-reader) .wla-card-info small, body :is(.wla-lib, .wla-details, .wla-reader) .wr-finished-badge, body :is(.wla-lib, .wla-details, .wla-reader) .wr-me-finished li, body :is(.wla-lib, .wla-details, .wla-reader) .lr-save.is-saved, body :is(.wla-lib, .wla-details, .wla-reader) .lr-answer.is-correct { color: var(--dk-good) !important; }
+  body :is(.wla-lib, .wla-details, .wla-reader) .wla-button-light, body :is(.wla-lib, .wla-details, .wla-reader) .wr-button:not(.wr-button-gold) { border: 1px solid #ffffff4d; background: var(--dk-raised); color: var(--dk-text); }
+  body :is(.wla-lib, .wla-details, .wla-reader) .wr-button-gold { color: var(--wla-navy); }
+  body :is(.wla-lib, .wla-details, .wla-reader) .wr-bar.is-guest { border-color: #d0a05080; }
+  body :is(.wla-lib, .wla-details, .wla-reader) .wla-skeleton, body :is(.wla-lib, .wla-details, .wla-reader) .wr-bar.is-loading { background: linear-gradient(90deg, #0b1d42 25%, #15294f 50%, #0b1d42 75%) 0 0 / 200% 100%; }
+  body :is(.wla-lib, .wla-details, .wla-reader) .wr-ring-track { stroke: #ffffff2b; }
+  body :is(.wla-lib, .wla-details, .wla-reader) .wr-ring-fill.is-done { stroke: #43b581; }
+  body :is(.wla-lib, .wla-details, .wla-reader) .wr-ring-text { fill: #fff; }
+  body :is(.wla-lib, .wla-details, .wla-reader) .wr-chart-bar:not(.is-goal) { background: #5f7299; }
+  body :is(.wla-lib, .wla-details, .wla-reader) .wr-chip { border: 1px solid #ffffff4d; background: #ffffff1f; color: var(--dk-text); }
+  body :is(.wla-lib, .wla-details, .wla-reader) .lr-kind, body :is(.wla-lib, .wla-details, .wla-reader) .lr-status, body :is(.wla-lib, .wla-details, .wla-reader) .lr-status.is-waiting, body :is(.wla-lib, .wla-details, .wla-reader) .lr-status.is-locked, body :is(.wla-lib, .wla-details, .wla-reader) .lr-note, body :is(.wla-lib, .wla-details, .wla-reader) .lr-instructions, body :is(.wla-lib, .wla-details, .wla-reader) .lr-feedback, body :is(.wla-lib, .wla-details, .wla-reader) .lr-explanation, body :is(.wla-lib, .wla-details, .wla-reader) .lr-choice-letter { background: var(--dk-raised); color: #e3eaf6; }
+  body :is(.wla-lib, .wla-details, .wla-reader) .lr-kind.is-test, body :is(.wla-lib, .wla-details, .wla-reader) .lr-status.is-progress { background: #d0a05033; color: var(--wla-gold-light); }
+  body :is(.wla-lib, .wla-details, .wla-reader) .lr-status.is-done, body :is(.wla-lib, .wla-details, .wla-reader) .is-right .lr-review-icon { background: #1f9d5533; color: var(--dk-good); }
+  body :is(.wla-lib, .wla-details, .wla-reader) .is-wrong .lr-review-icon { background: #d6454533; color: var(--dk-bad); }
+  body :is(.wla-lib, .wla-details, .wla-reader) .lr-choice { border-color: #ffffff33; background: transparent; }
+  body :is(.wla-lib, .wla-details, .wla-reader) .lr-choice:hover { border-color: #ffffff73; }
+  body :is(.wla-lib, .wla-details, .wla-reader) .lr-choice.is-selected { border-color: var(--wla-gold); background: #d0a05026; }
+  body :is(.wla-lib, .wla-details, .wla-reader) .lr-runner-foot { border-color: var(--dk-line); background: #071a3df7; }
+  body :is(.wla-lib, .wla-details, .wla-reader) .lr-timer:not(.is-urgent) { border: 1px solid var(--dk-line); background: var(--dk-card); }
+  body :is(.wla-lib, .wla-details, .wla-reader) .lr-save.is-offline { color: var(--dk-bad); }
+  body :is(.wla-lib, .wla-details, .wla-reader) .lr-result { border: 1px solid var(--dk-line); background: linear-gradient(135deg, #203868, #0b1d42); }
+
+  /* Book reader: only the book page itself stays white */
+  body :is(.wla-lib, .wla-details, .wla-reader) .wla-reader-stage { background: #0b1d42; }
+  body :is(.wla-lib, .wla-details, .wla-reader) .wla-sheet { background: var(--dk-card); color: var(--dk-text); }
+  body :is(.wla-lib, .wla-details, .wla-reader) .wla-sheet li button, body :is(.wla-lib, .wla-details, .wla-reader) .wla-icon-dark { border-color: var(--dk-line); background: var(--dk-raised); color: var(--dk-text); }
+  body :is(.wla-lib, .wla-details, .wla-reader) .wla-sheet-empty { color: var(--dk-body); }
+  body .wla-reader .wla-chip.is-active, body .wla-reader .wla-chip[aria-pressed="true"] { border-color: var(--wla-gold); background: var(--wla-gold); color: var(--wla-navy); }
+
+  /* "Who's reading?" window */
+  body :is(.wla-lib, .wla-details, .wla-reader) .wr-dialog { background: var(--dk-card); color: var(--dk-text); color-scheme: dark; }
+  body :is(.wla-lib, .wla-details, .wla-reader) .wr-dialog-head h2, body :is(.wla-lib, .wla-details, .wla-reader) .wr-profile { color: var(--dk-text); }
+  body :is(.wla-lib, .wla-details, .wla-reader) .wr-profile, body :is(.wla-lib, .wla-details, .wla-reader) .wr-pin-keys button, body :is(.wla-lib, .wla-details, .wla-reader) .wr-icon { border-color: var(--dk-line); background: var(--dk-raised); color: var(--dk-text); }
+  body :is(.wla-lib, .wla-details, .wla-reader) .wr-profile:hover:not(:disabled) { border-color: var(--wla-gold); }
+  body :is(.wla-lib, .wla-details, .wla-reader) .wr-profile.is-active { border-color: #43b581; background: #1f8a5b40; }
+  body :is(.wla-lib, .wla-details, .wla-reader) .wr-profile.is-add .wr-avatar { background: #ffffff1f; color: var(--dk-text); }
+  body :is(.wla-lib, .wla-details, .wla-reader) .wr-pin-keys button:active:not(:disabled) { background: #28406f; }
+  body :is(.wla-lib, .wla-details, .wla-reader) .wr-pin-dots span { border-color: #fff; }
+  body :is(.wla-lib, .wla-details, .wla-reader) .wr-pin-dots span.is-filled { background: #fff; }
+  body :is(.wla-lib, .wla-details, .wla-reader) .wr-profile small, body :is(.wla-lib, .wla-details, .wla-reader) .wr-pin > p, body :is(.wla-lib, .wla-details, .wla-reader) .wr-form p, body :is(.wla-lib, .wla-details, .wla-reader) .wr-form label { color: var(--dk-body); }
+  body :is(.wla-lib, .wla-details, .wla-reader) .wr-form input { border-color: #ffffff40; background: #001030; color: var(--dk-text); }
+  body :is(.wla-lib, .wla-details, .wla-reader) .wr-error { color: var(--dk-bad); }
+
+  /* Admin area: page, sidebar and top bar */
+  body .admin-app-shell { background: var(--dk-page); color: var(--dk-text); color-scheme: dark; accent-color: var(--wla-gold); }
+  body .admin-app-shell :is(.al-page, .ad-page, .al-dialog) { --al-line: #ffffff24; --al-soft: #15294f; --al-text: #e9eef7; --al-muted: #b0bdd3; --al-green: #7fd8a8; --al-green-bg: #1f9d5533; --al-amber: #e4c77f; --al-amber-bg: #d0a05033; --al-red: #ff9d92; --al-red-bg: #d6454533; }
+  body .admin-app-shell .admin-sidebar { border-inline-end: 1px solid var(--dk-line); }
+  body .admin-app-shell .admin-topbar { border-color: var(--dk-line); background: var(--dk-page); color: var(--dk-muted); }
+  body .admin-app-shell .admin-topbar-user { color: var(--dk-text); }
+  body .admin-app-shell .admin-topbar-user b { background: #d0a05033; color: var(--wla-gold-light); }
+  body .admin-app-shell .lang-menu-button { background: #ffffff1f; color: var(--dk-text); }
+  body .admin-app-shell .lang-menu-button:hover, body .admin-app-shell .lang-menu-button[aria-expanded="true"] { border-color: #ffffff66; background: #ffffff33; }
+  body .admin-app-shell .lang-menu-list { border-color: var(--dk-line); background: var(--dk-card); box-shadow: 0 18px 44px #00000080; }
+  body .admin-app-shell .lang-menu-item { color: var(--dk-text); }
+  body .admin-app-shell .lang-menu-item:hover, body .admin-app-shell .lang-menu-item:focus-visible { background: var(--dk-raised); }
+  body .admin-app-shell .lang-menu-heading, body .admin-app-shell .lang-menu-item-code { color: var(--dk-muted); }
+  body .admin-app-shell input[type="checkbox"], body .admin-app-shell input[type="radio"] { accent-color: var(--wla-gold); }
+
+  /* Admin: headings and text */
+  body .admin-app-shell :is(h1, h2, h3), body .admin-app-shell .al-heading h1, body .admin-app-shell .al-dialog-header h2, body .admin-app-shell .al-empty h2, body .admin-app-shell .al-error h2, body .admin-app-shell .ad-card-header h2, body .admin-app-shell .as-questions-head h2, body .admin-app-shell .admin-page-heading h1, body .admin-app-shell .form-section-title h2, body .admin-app-shell .catalog-setup-heading h2, body .admin-app-shell .section-heading h2, body .admin-app-shell .settings-card h2, body .admin-app-shell .al-stat strong, body .admin-app-shell .ad-stat strong, body .admin-app-shell .ad-link strong, body .admin-app-shell .ad-recent strong, body .admin-app-shell .al-identity-text strong, body .admin-app-shell .al-bulkbar strong, body .admin-app-shell .student-admin-name strong, body .admin-app-shell .school-managed-item summary strong, body .admin-app-shell .publish-control label strong, body .admin-app-shell .permission-heading strong, body .admin-app-shell .as-title, body .admin-app-shell .as-add > span, body .admin-app-shell .al-tab.is-active { color: var(--dk-text); }
+  body .admin-app-shell .al-confirm-title { color: #fff !important; }
+  body .admin-app-shell .form-field, body .admin-app-shell .al-dialog .form-field, body .admin-app-shell .al-dialog .catalog-form .form-field, body .admin-app-shell .school-content-form .form-field, body .admin-app-shell .consent-check, body .admin-app-shell .settings-policy span, body .admin-app-shell .upload-progress-text, body .admin-app-shell .as-question, body .admin-app-shell .as-grade-picks { color: var(--dk-body); }
+  body .admin-app-shell .admin-page-heading p, body .admin-app-shell .form-section-title p, body .admin-app-shell .catalog-setup-heading p, body .admin-app-shell .settings-card p, body .admin-app-shell .field-optional, body .admin-app-shell .file-note, body .admin-app-shell .student-admin-name small, body .admin-app-shell .publish-control label small, body .admin-app-shell .permission-status, body .admin-app-shell .action-feedback, body .admin-app-shell .empty-admin, body .admin-app-shell .as-muted, body .admin-app-shell .as-label, body .admin-app-shell .as-filters, body .admin-app-shell .as-main small, body .admin-app-shell .as-kind-option small, body .admin-app-shell .as-questions-head span, body .admin-app-shell .as-points, body .admin-app-shell .as-help, body .admin-app-shell .as-summary, body .admin-app-shell .as-results td small, body .admin-app-shell .al-date, body .admin-app-shell .admin-auth-loading { color: var(--dk-muted); }
+  body .admin-app-shell .welcome-label, body .admin-app-shell .as-back, body .admin-app-shell .ad-card-header a, body .admin-app-shell .school-managed-type, body .admin-app-shell .as-question legend, body .admin-app-shell .inline-warning, body .admin-app-shell .student-pin-cancel { color: var(--wla-gold-light); }
+  body .admin-app-shell .action-feedback.error, body .admin-app-shell .permission-error, body .admin-app-shell .delete-action { color: var(--dk-bad); }
+  body .admin-app-shell .as-danger { color: var(--dk-bad) !important; }
+  body .admin-app-shell .delete-action:hover { background: #d6454533; }
+
+  /* Admin: cards, lists and windows */
+  body .admin-app-shell .al-stat, body .admin-app-shell .ad-stat, body .admin-app-shell .al-panel, body .admin-app-shell .ad-card, body .admin-app-shell .al-card, body .admin-app-shell .al-error, body .admin-app-shell .as-card, body .admin-app-shell .as-question, body .admin-app-shell .as-mark-item, body .admin-app-shell .catalog-setup, body .admin-app-shell .book-create-form, body .admin-app-shell .student-create-panel, body .admin-app-shell .student-admin-row, body .admin-app-shell .school-content-editor, body .admin-app-shell .site-settings-card, body .admin-app-shell .settings-card, body .admin-app-shell .school-managed-item, body .admin-app-shell .count-badge, body .admin-app-shell .publish-control, body .admin-app-shell .upload-progress { border-color: var(--dk-line); background: var(--dk-card); }
+  body .admin-app-shell .al-dialog { background: var(--dk-card); color: var(--al-text); }
+  body .admin-app-shell .al-dialog :is(.catalog-setup, .book-create-form) { background: transparent; }
+  body .admin-app-shell .al-menu-list { background: var(--dk-raised); box-shadow: 0 14px 36px #00000080; }
+  body .admin-app-shell .al-menu-list [role="menuitem"]:hover, body .admin-app-shell .al-menu-list [role="menuitem"]:focus-visible { background: #28406f; }
+  body .admin-app-shell .al-menu-list [role="menuitem"].is-disabled { color: #93a2bd; }
+  body .admin-app-shell .catalog-form { border-color: var(--dk-line); background: #ffffff0a; }
+  body .admin-app-shell .count-badge { color: var(--dk-body); }
+  body .admin-app-shell .school-managed-body, body .admin-app-shell .settings-policy, body .admin-app-shell .ad-recent li + li, body .admin-app-shell .al-table td { border-color: #ffffff1a; }
+  body .admin-app-shell .as-mark-item.is-right { border-inline-start-color: #1f9d55; }
+  body .admin-app-shell .as-mark-item.is-wrong { border-inline-start-color: #d64545; }
+  body .admin-app-shell .as-mark-item.is-partial { border-inline-start-color: #d0a050; }
+  body .admin-app-shell .as-mark-item.is-pending { border-inline-start-color: #6b7fa8; }
+  body .admin-app-shell .al-stat.is-active { border-color: var(--wla-gold); box-shadow: inset 0 0 0 1px var(--wla-gold); }
+  body .admin-app-shell .al-stat-icon, body .admin-app-shell .ad-stat-icon, body .admin-app-shell .add-icon, body .admin-app-shell .student-avatar, body .admin-app-shell .settings-card-icon, body .admin-app-shell .as-kind, body .admin-app-shell .as-option-letter, body .admin-app-shell .as-count, body .admin-app-shell .student-grade-chip { background: var(--dk-raised); color: var(--wla-gold-light); }
+  body .admin-app-shell .as-kind.is-test, body .admin-app-shell .as-count.is-marking, body .admin-app-shell .book-publication-pill { background: #d0a05033; color: var(--wla-gold-light); }
+  body .admin-app-shell .student-pin-state { background: var(--dk-raised); color: var(--dk-muted); }
+  body .admin-app-shell .student-pin-state.is-set, body .admin-app-shell .book-publication-pill.published { background: #1f9d5533; color: var(--dk-good); }
+  body .admin-app-shell .publish-state.published, body .admin-app-shell .al-notice.is-success { color: var(--dk-good); }
+  body .admin-app-shell .al-table tbody tr:hover { background: #ffffff0d; }
+  body .admin-app-shell .al-table tbody tr.is-selected, body .admin-app-shell .al-card.is-selected, body .admin-app-shell .al-bulkbar, body .admin-app-shell .as-kind-option.is-active { border-color: #d0a05099; background: #d0a05026; }
+  body .admin-app-shell .as-warning, body .admin-app-shell .catalog-empty-note, body .admin-app-shell .admin-consent-notice { border-color: #d0a05099; background: #d0a0501f; color: var(--dk-body); }
+  body .admin-app-shell .empty-admin, body .admin-app-shell .as-add, body .admin-app-shell .as-option, body .admin-app-shell .as-tf, body .admin-app-shell .as-kind-option:not(.is-active) { border-color: #ffffff40; }
+  body .admin-app-shell .as-option.is-correct, body .admin-app-shell .as-tf.is-correct { border-color: #43b581; background: #1f9d5533; color: var(--dk-text); }
+  body .admin-app-shell .as-savebar { background: #071a3df7; }
+  body .admin-app-shell .al-skeleton { background: linear-gradient(90deg, #0b1d42 25%, #15294f 50%, #0b1d42 75%) 0 0 / 200% 100%; }
+  body .admin-app-shell .upload-progress-track { background: #ffffff33; }
+  body .admin-app-shell .upload-progress-bar { background: var(--wla-gold); }
+
+  /* Admin: form boxes and buttons */
+  body .admin-app-shell :is(.form-field, .grant-form, .school-content-form, .al-search, .al-select, .student-pin-form, .as-points, .as-editor, .as-marking) :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea) { border-color: #ffffff40; background-color: var(--dk-page); color: var(--dk-text); }
+  body .admin-app-shell .as-grade-picks input[type="checkbox"] { width: 18px; min-height: 0; height: 18px; padding: 0; background: transparent; }
+  body .admin-app-shell .as-option input:not([type]) { background: transparent; }
+  body .admin-app-shell :is(input, textarea)::placeholder { color: #93a2bd; }
+  body .admin-app-shell input[type="file"] { border-color: #ffffff40; background: var(--dk-page); color: var(--dk-body); }
+  body .admin-app-shell :is(.form-field, .grant-form, .school-content-form, .al-search, .al-select, .as-editor) :is(input, select, textarea):focus { border-color: var(--wla-gold); }
+  body .admin-app-shell .al-button-primary, body .admin-app-shell .primary-action, body .admin-app-shell .al-page-button.is-current, body .admin-app-shell .al-tab.is-active .al-tab-count, body .admin-app-shell .as-chip.is-active { border-color: var(--wla-gold); background: var(--wla-gold); color: var(--wla-navy); }
+  body .admin-app-shell .al-button-primary:hover:not(:disabled), body .admin-app-shell .primary-action:hover { background: var(--wla-gold-light); }
+  body .admin-app-shell .al-button-secondary, body .admin-app-shell .secondary-action, body .admin-app-shell .al-page-button:not(.is-current) { border: 1px solid #ffffff40; background: var(--dk-raised); color: var(--dk-text); }
+  body .admin-app-shell .al-button-secondary:hover:not(:disabled), body .admin-app-shell .secondary-action:hover, body .admin-app-shell .al-page-button:hover:not(:disabled, .is-current) { border-color: #ffffff73; background: #28406f; }
+  body .admin-app-shell .al-button-danger { background: #b3261e; color: #fff; }
+  body .admin-app-shell .as-chip:not(.is-active) { border-color: #ffffff40; color: var(--dk-body); }
+}
