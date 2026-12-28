@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { BookOpen, Building2, CalendarDays, ChevronDown, Menu, Palette, UsersRound, X, type LucideIcon } from 'lucide-react';
+import { BookOpen, Building2, CalendarDays, ChevronDown, Menu, Palette, UserRound, UsersRound, X, type LucideIcon } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { LanguageSwitcher, useI18n } from '@/i18n/client';
@@ -14,7 +14,8 @@ type Label = keyof Messages['nav'];
 type NavLink = { href: string; label: Label };
 type NavGroup = { id: string; label: Label; links: (NavLink & { text: Label; Icon: LucideIcon })[] };
 
-// Home is the logo; Staff Login is in the footer; the library is the gold button.
+// Home is the logo; the library is the gold button. Staff Login is an icon on
+// computers and the last link of the phone/tablet menu (and small in the footer).
 const navigation: (NavLink | NavGroup)[] = [
   { id: 'about', label: 'about', links: [
     { href: '/about', label: 'ourSchool', text: 'ourSchoolText', Icon: Building2 },
@@ -121,6 +122,7 @@ export function SchoolNavigation({ logoImagePath, logoImageAlt }: { logoImagePat
 
   const isActive = (href: string) => current === href || current.startsWith(`${href}/`);
   const libraryActive = isActive('/library');
+  const staffLogin = path('/login?mode=ADMIN');
 
   return (
     <header
@@ -145,6 +147,11 @@ export function SchoolNavigation({ logoImagePath, logoImageAlt }: { logoImagePat
         </Link>
 
         <LanguageSwitcher className="school-lang-switch" />
+
+        <Link href={staffLogin} className="school-staff-icon" aria-label={m.nav.adminLogin} onClick={close}>
+          <UserRound size={19} aria-hidden="true" />
+          <span className="school-staff-tip" aria-hidden="true">{m.nav.adminLogin}</span>
+        </Link>
 
         <button
           ref={toggleRef}
@@ -192,6 +199,9 @@ export function SchoolNavigation({ logoImagePath, logoImageAlt }: { logoImagePat
           })}
           <Link href={path('/library')} className="site-nav-library" aria-current={libraryActive ? 'page' : undefined} onClick={close}>
             <BookOpen size={17} aria-hidden="true" />{m.nav.library}
+          </Link>
+          <Link href={staffLogin} className="site-nav-staff" onClick={close}>
+            <UserRound size={19} aria-hidden="true" />{m.nav.adminLogin}
           </Link>
         </nav>
       </div>
