@@ -415,13 +415,6 @@ button, input { font: inherit; }
 .school-brand-name { font-size: 11px; line-height: 1.35; letter-spacing: .14em; font-weight: 700; }
 .school-brand-name b { color: #997638; }
 .school-brand-name small { display: block; margin-top: 4px; color: #829187; font-size: 8px; letter-spacing: .24em; }
-.school-main-navigation { display: flex; align-items: center; justify-content: flex-end; gap: clamp(9px,1.35vw,20px); }
-.school-nav-link { padding: 9px 0; color: #52665c; font-size: 11px; text-decoration: none; white-space: nowrap; }
-.school-nav-link:hover,.school-nav-link.active { color: #1d6048; }
-.school-nav-link.active { box-shadow: inset 0 -2px #b99751; }
-.school-admin-login { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 0 13px; border: 1px solid #b8c6bb; border-radius: 4px; color: #285640; font-size: 10px; font-weight: 700; text-decoration: none; white-space: nowrap; }
-.school-admin-login:hover { background: #edf3ed; }
-.school-menu-toggle { display: none; flex-shrink: 0; }
 .school-home-hero { overflow: hidden; background: linear-gradient(112deg,#eef3e9,#f8f5e9 75%,#f2ead5); }
 .school-home-hero-inner { width: min(1190px,calc(100% - 56px)); min-height: 570px; margin: auto; padding: 66px 0 78px; display: grid; grid-template-columns: .92fr 1.08fr; align-items: center; gap: 50px; }
 .school-home-copy { position: relative; z-index: 1; }
@@ -576,12 +569,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .school-brand-name { color: var(--wla-navy); letter-spacing: .11em; }
 .school-brand-name b { color: var(--wla-gold); }
 .school-brand-name small { color: #788397; }
-.school-nav-link { color: #45536a; }
-.school-nav-link:hover,.school-nav-link.active { color: var(--wla-navy); }
-.school-nav-link.active { box-shadow: inset 0 -2px var(--wla-gold); }
-.school-admin-login { border-color: var(--wla-gold); background: var(--wla-navy); color: var(--wla-white); }
-.school-admin-login:hover { background: var(--wla-blue); }
-.school-menu-toggle { color: var(--wla-navy); border-color: #cfd4dd; }
 .school-home-hero { background: var(--wla-navy); color: var(--wla-white); }
 .school-home-hero-inner { min-height: 530px; }
 .school-home-copy h1,.school-page-banner h1 { color: var(--wla-white); }
@@ -754,9 +741,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .login-mode-button.active { color: var(--wla-navy); }
 .school-header-inner { min-height: 78px; }
 .school-brand img { width: 54px; height: 54px; }
-.school-main-navigation { gap: clamp(8px,1vw,15px); }
-.school-nav-link { font-size: 10px; }
-.school-admin-login { min-height: 36px; padding-inline: 11px; }
 @media(max-width:930px) { .public-sidebar { top: 70px; } }
 @media(max-width:760px) { .public-mobile-header { min-height: 50px; position: relative; top: auto; } .public-sidebar { top: 70px; } .public-nav-backdrop { inset: 70px 0 0; } }
 @media(max-width:650px) { .school-footer-brand img { width: 49px; height: 49px; } .public-sidebar { width: min(310px,88vw); } }
@@ -786,15 +770,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .school-home-actions .school-button-outline { border-color:#e4c36f; background:#00103048; }
 .school-home-actions .school-button-outline:hover { background:#ffffff1a; }
 .school-home-tagline { margin-top:28px; color:#f2d88c; font-size:16px; }
-.school-hero-discover { position:absolute; right:0; bottom:31px; display:flex; align-items:center; gap:11px; min-height:42px; color:#f5e4b5; font-size:9px; font-weight:700; letter-spacing:.16em; text-decoration:none; }
-.school-hero-discover span:last-child { display:grid; width:32px; height:32px; place-items:center; border:1px solid #d0a05090; border-radius:50%; font-size:17px; transition:transform .2s ease; }
-.school-hero-discover:hover span:last-child { transform:translateY(3px); }
-.school-home-intro-strip { display:flex; min-height:88px; align-items:center; justify-content:space-between; gap:18px; padding:16px max(32px,calc((100% - 1220px)/2)); border-bottom:1px solid var(--wla-line); background:#fff; color:var(--wla-slate); font-size:11px; }
-.school-home-intro-strip>span:first-child,.school-home-intro-strip>a { display:inline-flex; align-items:center; gap:10px; }
-.school-home-intro-strip>span:first-child { color:var(--wla-navy); font-size:10px; font-weight:700; letter-spacing:.08em; }
-.school-home-intro-strip>span:first-child svg { color:#967033; }
-.school-home-intro-strip>a { color:var(--wla-blue); font-size:10px; font-weight:700; text-decoration:none; white-space:nowrap; }
-.school-home-intro-strip>a:hover { color:#8a642d; }
 .school-explore-section { padding-top:88px; padding-bottom:86px; background:linear-gradient(180deg,#f7f8fa,#fff 72%); }
 .school-explore-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; margin-top:31px; }
 .school-explore-card { position:relative; display:flex; min-height:276px; flex-direction:column; overflow:hidden; padding:25px 26px 23px; border:1px solid #dfe3eb; border-radius:7px; background:linear-gradient(145deg,#fff,#f1f3f7); color:var(--wla-navy); text-decoration:none; transition:transform .24s ease,border-color .24s ease,box-shadow .24s ease; }
@@ -808,28 +783,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .school-explore-card strong { margin-top:8px; font:400 25px/1.2 Georgia,serif; }
 .school-explore-description { max-width:330px; margin-top:10px; color:#5d6b80; font-size:11px; line-height:1.7; }
 .school-explore-arrow { display:grid; width:36px; height:36px; place-items:center; margin-top:auto; align-self:flex-end; border-radius:50%; background:var(--wla-navy); color:var(--wla-gold-light); }
-.school-home-gallery-section { padding:78px 0 84px; overflow:hidden; background:#f0f2f6; }
-.school-gallery { margin-top:28px; }
-.school-gallery-controls { display:flex; align-items:center; justify-content:space-between; gap:18px; margin-bottom:15px; }
-.school-gallery-controls p { margin:0; color:#5e6b80; font-size:11px; }
-.school-gallery-controls>div { display:flex; gap:9px; }
-.school-gallery-control { display:grid; width:48px; height:48px; place-items:center; border:1px solid #cfd5df; border-radius:50%; background:white; color:var(--wla-navy); cursor:pointer; transition:background .18s ease,color .18s ease,border-color .18s ease; }
-.school-gallery-control:hover:not(:disabled),.school-gallery-control:focus-visible { border-color:var(--wla-navy); background:var(--wla-navy); color:white; }
-.school-gallery-control:disabled { cursor:not-allowed; opacity:.45; }
-.school-gallery-track { display:flex; gap:17px; overflow-x:auto; padding:2px 2px 19px; scroll-snap-type:x mandatory; scroll-padding:2px; -webkit-overflow-scrolling:touch; scrollbar-color:#b6a16c #e4e7ec; scrollbar-width:thin; }
-.school-gallery-track:focus-visible { outline:3px solid #caa958; outline-offset:4px; }
-.school-gallery-slide { flex:0 0 clamp(300px,39vw,475px); overflow:hidden; scroll-snap-align:start; border:1px solid #d9dde5; border-radius:7px; background:#fff; box-shadow:0 8px 24px #0010300b; }
-.school-gallery-slide>img { display:block; width:100%; aspect-ratio:1.48; object-fit:cover; background:#e7eaf0; }
-.school-gallery-slide-copy { padding:18px 20px 19px; }
-.school-gallery-slide-copy>span { color:#83622d; font-size:9px; font-weight:700; letter-spacing:.13em; text-transform:uppercase; }
-.school-gallery-slide-copy h3 { margin:8px 0 6px; color:var(--wla-navy); font:400 20px/1.3 Georgia,serif; }
-.school-gallery-slide-copy p { display:-webkit-box; overflow:hidden; margin:0; color:#5e6b80; font-size:11px; line-height:1.65; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
-.school-gallery-slide-copy a { display:inline-flex; min-height:44px; align-items:center; gap:7px; margin-top:10px; color:var(--wla-blue); font-size:10px; font-weight:700; text-decoration:none; }
-.school-gallery-slide-copy a:hover { color:#8a642d; }
-.school-gallery-empty { display:flex; min-height:172px; align-items:center; gap:18px; padding:26px; border:1px dashed #c9d0dc; border-radius:7px; background:#fff; }
-.school-gallery-empty-icon { display:grid; width:54px; height:54px; flex:0 0 auto; place-items:center; border-radius:50%; background:#eef1f6; color:var(--wla-blue); }
-.school-gallery-empty h3 { margin:0 0 7px; color:var(--wla-navy); font:400 20px Georgia,serif; }
-.school-gallery-empty p { max-width:590px; margin:0; color:#5e6b80; font-size:11px; line-height:1.7; }
 .school-home-staff { background:#fafbfc; }
 .school-content-card { border-radius:7px; transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease; }
 .school-content-card:hover { transform:translateY(-4px); border-color:#c7b17d; box-shadow:0 15px 32px #00103013; }
@@ -848,7 +801,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .school-home-copy h1 { font-size:clamp(48px,8vw,72px); }
   .school-explore-grid { gap:12px; }
   .school-explore-card { min-height:290px; padding:21px; }
-  .school-home-intro-strip { padding-inline:24px; }
 }
 @media(max-width:650px) {
   .school-home-hero { min-height:690px; }
@@ -860,27 +812,16 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .school-home-actions { align-items:stretch; flex-direction:column; max-width:360px; }
   .school-home-actions .school-button { justify-content:space-between; min-height:50px; }
   .school-home-tagline { font-size:14px; }
-  .school-hero-discover { right:0; bottom:25px; }
-  .school-home-intro-strip { min-height:0; align-items:flex-start; flex-direction:column; padding:19px 20px; }
-  .school-home-intro-strip>span:nth-child(2) { font-size:10px; }
-  .school-home-intro-strip>a { min-height:40px; }
   .school-explore-section,.school-home-gallery-section { padding:55px 0; }
   .school-explore-grid { grid-template-columns:1fr; gap:12px; }
   .school-explore-card { min-height:226px; }
   .school-explore-icon { margin-bottom:17px; }
-  .school-gallery-controls { align-items:flex-start; }
-  .school-gallery-controls p { max-width:190px; line-height:1.55; }
-  .school-gallery-control { width:46px; height:46px; }
-  .school-gallery-slide { flex-basis:86%; }
-  .school-gallery-slide>img { aspect-ratio:1.3; }
-  .school-gallery-empty { align-items:flex-start; flex-direction:column; padding:21px; }
 }
 @media(prefers-reduced-motion:reduce) {
   .school-home-hero-media .school-hero-photo,.school-home-hero-media .school-hero-photo-placeholder { animation:none; }
   .school-reveal-ready,.school-reveal-ready.school-reveal-visible { opacity:1; transform:none; transition:none; }
   .school-explore-card,.school-content-card,.school-home-book,.school-gallery-control,.school-hero-discover span:last-child { transition:none; }
   .school-explore-card:hover,.school-content-card:hover,.school-home-book:hover { transform:none; }
-  .school-gallery-track { scroll-behavior:auto; }
 }
 
 .public-library-browse-toggle {
@@ -902,138 +843,107 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 /* =========================================
    WLA SCHOOL HEADER & NAVIGATION
    Single source of truth for the public header (component:
-   src/components/school-navigation.tsx). Earlier stacked mobile
-   rules were removed; do not add competing .school-nav-* rules
-   elsewhere in this file.
-   - >= 1281px : horizontal desktop navigation
-   - <= 1280px : hamburger + full-width dropdown panel
-     (iPad portrait/landscape, Android tablets, phones)
+   src/components/school-navigation.tsx).
+   - >= 1200px : links, two dropdowns and the gold library button
+   - <= 1199px : hamburger + full-screen menu
+   On the home page the header lies over the photo and is see-through
+   until the page is scrolled (.school-header-over).
 ========================================= */
-
-.school-site { overflow-x: clip; }
+.school-site { --school-header-h: 78px; overflow-x: clip; }
 
 .school-header {
-  --school-header-h: 78px;
   position: sticky;
   top: 0;
   z-index: 40;
-  padding-top: env(safe-area-inset-top, 0px);
-  padding-left: env(safe-area-inset-left, 0px);
-  padding-right: env(safe-area-inset-right, 0px);
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
+  border-bottom: 1px solid var(--wla-line);
+  background: #fffffff5;
+  transition: background .25s ease, border-color .25s ease;
 }
+.school-header-inner { width: min(1340px, calc(100% - 40px)); min-height: var(--school-header-h); gap: 20px; }
+.school-header .school-brand { flex-shrink: 0; }
+.school-menu-toggle { display: none; }
 
-.school-menu-toggle,
-.school-nav-backdrop {
-  display: none;
+.site-nav { display: flex; flex: 1 1 auto; align-items: center; justify-content: flex-end; gap: clamp(2px, .6vw, 10px); min-width: 0; }
+.school-lang-switch { order: 1; }
+.site-nav-link { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: #33415a; font: 600 14.5px/1.2 Arial, Helvetica, sans-serif; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background .15s ease, color .15s ease; }
+.site-nav-link:hover, .site-nav-link[aria-expanded="true"] { background: #f1f3f8; color: var(--wla-navy); }
+.site-nav-link.is-active { color: var(--wla-navy); box-shadow: inset 0 -3px var(--wla-gold); border-radius: 8px 8px 0 0; }
+.site-nav-link svg { transition: transform .18s ease; }
+.site-nav-link[aria-expanded="true"] svg { transform: rotate(180deg); }
+.site-nav-library { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin-inline-start: 8px; padding: 0 18px; border-radius: 999px; background: var(--wla-gold); color: var(--wla-navy); font-size: 14.5px; font-weight: 700; text-decoration: none; white-space: nowrap; transition: background .15s ease; }
+.site-nav-library:hover { background: var(--wla-gold-light); }
+.site-nav-group { position: relative; }
+.site-nav-heading { display: none; }
+.site-nav-item { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 14px; padding: 12px; border-radius: 10px; color: var(--wla-navy); text-decoration: none; }
+.site-nav-item:hover, .site-nav-item.is-active { background: #f4f6fa; }
+.site-nav-item-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; background: #eef1f6; color: var(--wla-blue); }
+.site-nav-item:hover .site-nav-item-icon, .site-nav-item.is-active .site-nav-item-icon { background: var(--wla-navy); color: var(--wla-gold-light); }
+.site-nav-item strong { display: block; font-size: 15px; }
+.site-nav-item small { display: block; margin-top: 3px; color: var(--wla-slate); font-size: 13px; line-height: 1.4; }
+.site-nav-link:focus-visible, .site-nav-item:focus-visible, .site-nav-library:focus-visible, .school-menu-toggle:focus-visible { outline: 3px solid var(--wla-gold); outline-offset: 2px; }
+
+@media (min-width: 1200px) {
+  .site-nav-panel { position: absolute; top: calc(100% + 12px); inset-inline-start: 0; display: none; width: 330px; padding: 8px; border: 1px solid var(--wla-line); border-radius: 14px; background: #fff; box-shadow: 0 24px 56px #00103029, 0 2px 8px #00103012; }
+  .site-nav-panel.is-open { display: block; animation: site-nav-in .16s ease-out; }
+  /* Afaan Oromo has the longest menu words: tighter on smaller laptops. */
+  :lang(om) .site-nav-link, :lang(om) .site-nav-library { padding-inline: 8px; font-size: 13px; }
+  :lang(om) .site-nav-library { padding-inline: 14px; }
 }
-
-@media (max-width: 1280px) {
-  .school-header { --school-header-h: 72px; }
-  .school-header-inner { min-height: 72px; gap: 12px; }
-
-  .school-header .school-menu-toggle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 48px;
-    height: 48px;
-    flex: 0 0 48px;
-    border: 1px solid var(--wla-gold);
-    border-radius: 12px;
-    background: var(--wla-navy);
-    color: var(--wla-gold-light);
-    cursor: pointer;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-    transition: background .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease;
-  }
-  .school-header .school-menu-toggle:hover { background: var(--wla-blue); border-color: var(--wla-gold-light); }
-  .school-header .school-menu-toggle:focus-visible { outline: 3px solid var(--wla-gold); outline-offset: 3px; }
-  .school-header .school-menu-toggle:active { transform: translateY(1px); }
-  .school-header .school-menu-toggle[aria-expanded="true"] { background: var(--wla-blue); border-color: var(--wla-gold-light); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); }
-  .school-header .school-menu-toggle svg { pointer-events: none; flex-shrink: 0; }
-
-  /* Positioned against the sticky header, so the panel spans the full width. */
-  .school-main-navigation {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    display: none;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 4px;
-    max-height: calc(100vh - var(--school-header-h) - env(safe-area-inset-top, 0px));
-    max-height: calc(100dvh - var(--school-header-h) - env(safe-area-inset-top, 0px));
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
-    padding: 12px max(18px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(18px, env(safe-area-inset-left, 0px));
-    border-top: 1px solid var(--wla-line);
-    background: #fff;
-    color: var(--wla-navy);
-    box-shadow: 0 18px 30px rgba(0, 16, 48, .16);
-  }
-  .school-main-navigation.school-navigation-open { display: flex; }
-
-  .school-main-navigation .school-nav-link {
-    display: flex;
-    align-items: center;
-    width: 100%;
-    min-height: 48px;
-    padding: 12px 14px;
-    border: 0;
-    border-radius: 8px;
-    color: var(--wla-navy);
-    font-size: 15px;
-    line-height: 1.3;
-    white-space: normal;
-    text-decoration: none;
-    touch-action: manipulation;
-  }
-  .school-main-navigation .school-nav-link:hover { background: #f1f3f8; }
-  .school-main-navigation .school-nav-link.active { background: #f1f3f8; color: #86652d; font-weight: 700; box-shadow: inset 3px 0 var(--wla-gold); }
-
-  .school-main-navigation .school-admin-login {
-    justify-content: center;
-    min-height: 48px;
-    margin-top: 8px;
-    padding: 10px 14px;
-    border-radius: 8px;
-    font-size: 14px;
-  }
-
-  .school-nav-backdrop {
-    display: block;
-    position: fixed;
-    inset: 0;
-    z-index: 39;
-    background: rgba(0, 16, 48, .42);
-    cursor: pointer;
-    touch-action: none;
-    -webkit-tap-highlight-color: transparent;
-  }
+@media (min-width: 1200px) and (max-width: 1320px) {
+  .site-nav { gap: 0; }
+  .site-nav-link, .site-nav-library { font-size: 13.5px; }
+  .site-nav-link { padding-inline: 8px; }
 }
-
-/* Tablets: lay the links out in columns instead of one very tall list. */
-@media (min-width: 701px) and (max-width: 1280px) {
-  .school-main-navigation.school-navigation-open {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    padding-top: 16px;
-  }
-  .school-main-navigation .school-admin-login { grid-column: 1 / -1; justify-self: start; min-width: 220px; }
+@media (min-width: 1200px) and (max-width: 1400px) {
+  :lang(om) .school-brand-name { white-space: normal; }
+  :lang(om) .school-brand-words b { display: block; }
 }
+@keyframes site-nav-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 
+.school-header-menu-open { background: #fff; }
+
+/* See-through over the home photo */
+.school-header-over { border-color: #ffffff2b; background: transparent; backdrop-filter: none; }
+.school-header-over .school-brand-name { color: #fff; }
+.school-header-over .school-brand-name b { color: var(--wla-gold-light); }
+.school-header-over .school-brand-name small { color: #dbe1ec; }
+.school-header-over .site-nav-link { color: #fff; }
+.school-header-over .site-nav-link:hover, .school-header-over .site-nav-link[aria-expanded="true"] { background: #ffffff24; color: #fff; }
+.school-header-over .lang-menu-button { background: #ffffff1f; color: #fff; }
+.school-header-over .lang-menu-button:hover, .school-header-over .lang-menu-button[aria-expanded="true"] { border-color: #ffffff66; background: #ffffff33; }
+
+@media (max-width: 1199px) {
+  .school-site { --school-header-h: 72px; }
+  .school-header-inner { width: calc(100% - 36px); gap: 12px; }
+  .school-header .school-brand { flex: 1 1 auto; }
+  .school-lang-switch { order: 0; }
+  .school-menu-toggle { display: inline-flex; flex: 0 0 48px; align-items: center; justify-content: center; width: 48px; height: 48px; border: 0; border-radius: 12px; background: var(--wla-navy); color: #fff; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .school-header-over .school-menu-toggle { background: #ffffff26; }
+
+  /* Positioned against the sticky header and filling the rest of the screen. */
+  .site-nav { position: absolute; top: 100%; right: 0; left: 0; display: none; height: calc(100vh - var(--school-header-h) - env(safe-area-inset-top, 0px)); height: calc(100dvh - var(--school-header-h) - env(safe-area-inset-top, 0px)); overflow-y: auto; overscroll-behavior: contain; padding: 20px max(18px, env(safe-area-inset-right, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)) max(18px, env(safe-area-inset-left, 0px)); background: #fff; }
+  .site-nav.is-open { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 4px; animation: site-nav-in .18s ease-out; }
+  .site-nav-library { order: -1; min-height: 54px; margin: 0 0 12px; border-radius: 12px; font-size: 17px; }
+  .site-nav-link { min-height: 54px; padding: 0 12px; font-size: 18px; }
+  .site-nav-link.is-active { border-radius: 8px; background: #f4f6fa; box-shadow: inset 3px 0 var(--wla-gold); }
+  [dir="rtl"] .site-nav-link.is-active { box-shadow: inset -3px 0 var(--wla-gold); }
+  .site-nav-group { padding: 10px 0; border-top: 1px solid var(--wla-line); border-bottom: 1px solid var(--wla-line); }
+  .site-nav-group-button { display: none; }
+  .site-nav-heading { display: block; margin: 6px 12px; color: #80602a; font-size: 13px; font-weight: 800; }
+  .site-nav-item strong { font-size: 17px; }
+  .site-nav-item small { font-size: 14px; }
+}
+@media (min-width: 701px) and (max-width: 1199px) {
+  .site-nav { padding-inline: max(8vw, 24px); }
+  .site-nav-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+}
 @media (max-width: 900px) {
-  .school-brand img { width: 46px; height: 46px; }
-  .school-brand-name { font-size: 14px; line-height: 1.2; }
-  .school-brand-name small { font-size: 10px; }
+  .school-header .school-brand img { width: 46px; height: 46px; }
+  .school-header .school-brand-name { font-size: 13px; line-height: 1.2; }
 }
-
-@media (max-width: 380px) {
-  .school-brand-name { font-size: 12px; }
-}
+@media (max-width: 380px) { .school-header .school-brand-name { font-size: 12px; } }
+@media (prefers-reduced-motion: reduce) { .school-header, .site-nav-link svg { transition: none; } .site-nav.is-open, .site-nav-panel.is-open { animation: none; } }
 
 /* ===== Languages: switcher, 404 page, Amharic & Arabic scripts, right-to-left ===== */
 /* Language indicator (GNOME/Ubuntu top-bar style): compact code button + menu */
@@ -1059,12 +969,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 /* Each language name keeps its own script font inside the menu, whatever the page language. */
 .lang-menu-name :lang(am) { font-family: Arial, "Noto Sans Ethiopic", "Kefa", "Nyala", "Ebrima", sans-serif !important; }
 .lang-menu-name :lang(ar) { font-family: "Noto Sans Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif !important; }
-/* Desktop: the menu takes the free space (right-aligned), so the language button sits
-   right after "Admin Login" instead of the leftover space being split around it. */
-@media (min-width: 1281px) {
-  .school-lang-switch { order: 1; margin-inline-start: -14px; }
-  .school-main-navigation { flex: 1 1 auto; min-width: 0; }
-}
 .login-lang-switch { align-self: flex-end; margin-bottom: 12px; }
 .admin-topbar-end { display: inline-flex; align-items: center; gap: 14px; }
 

@@ -1,26 +1,30 @@
 import Link from 'next/link';
 import {
+  ArrowRight,
   ArrowUpRight,
   BookOpen,
   Building2,
   ChevronRight,
+  ClipboardList,
   FlaskConical,
   GraduationCap,
+  Newspaper,
+  Phone,
 } from 'lucide-react';
 import { getI18n } from '@/i18n/page';
 import { NewsCard } from '@/components/news/news-card';
 import { publishedNews } from '@/lib/news';
-import { mediaUrl } from '@/lib/media-url.mjs';
 import { prisma } from '@/lib/prisma';
 import '@/components/news/news.css';
 import {
   PublicContact,
+  type PublicSchoolContent,
   SchoolContentGrid,
   SchoolHeroPhoto,
   SchoolSite,
   SectionHeading,
 } from '@/components/school-site';
-import { SchoolExperienceGallery, SchoolReveal } from '@/components/school-home-interactions';
+import { SchoolReveal, SchoolTabs } from '@/components/school-home-interactions';
 
 // Cached (ISR). Admin edits refresh it immediately via revalidatePublicPages();
 // the 5-minute window only matters for changes made outside the admin pages.
@@ -32,38 +36,39 @@ const exploreLinks = [
   { href: '/activities', eyebrow: 'exploreActivitiesEyebrow', title: 'exploreActivitiesTitle', description: 'exploreActivitiesText', icon: FlaskConical, className: 'school-explore-activities' },
 ] as const;
 
+const quickLinks = [
+  { href: '/library', label: 'library', text: 'libraryText', icon: BookOpen },
+  { href: '/learn', label: 'learn', text: 'learnText', icon: ClipboardList },
+  { href: '/news', label: 'news', text: 'newsText', icon: Newspaper },
+  { href: '/contact', label: 'contact', text: 'contactText', icon: Phone },
+] as const;
+
 export default async function HomePage() {
   const { m, path, intl } = await getI18n();
   const h = m.home;
   const [settings, activities, projects, staff, news, books] = await Promise.all([
     prisma.schoolSettings.findUnique({ where: { id: 'main' } }),
-    prisma.schoolContent.findMany({ where: { kind: 'ACTIVITY', isPublished: true }, orderBy: [{ eventDate: 'desc' }, { updatedAt: 'desc' }], take: 4 }),
-    prisma.schoolContent.findMany({ where: { kind: 'STUDENT_PROJECT', isPublished: true }, orderBy: { updatedAt: 'desc' }, take: 4 }),
+    prisma.schoolContent.findMany({ where: { kind: 'ACTIVITY', isPublished: true }, orderBy: [{ eventDate: 'desc' }, { updatedAt: 'desc' }], take: 3 }),
+    prisma.schoolContent.findMany({ where: { kind: 'STUDENT_PROJECT', isPublished: true }, orderBy: { updatedAt: 'desc' }, take: 3 }),
     prisma.schoolContent.findMany({ where: { kind: 'STAFF_PROFILE', isPublished: true }, orderBy: { updatedAt: 'desc' }, take: 3 }),
     publishedNews(3),
     prisma.book.findMany({ where: { isPublished: true, bookType: 'GRADE_BASED' }, orderBy: { title: 'asc' }, take: 4, select: { id: true, title: true, description: true, subject: { select: { name: true, grade: { select: { name: true } } } } } }),
   ]);
 
-  const galleryItems = [
-    ...activities.map((item) => ({ ...item, category: m.gallery.categoryActivity, href: path('/activities') })),
-    ...projects.map((item) => ({ ...item, category: m.gallery.categoryStudentWork, href: path('/students') })),
-    ...staff.map((item) => ({ ...item, category: m.gallery.categoryStaff, href: path('/staff') })),
-  ]
-    .filter((item) => item.imagePath)
-    .slice(0, 8)
-    .map((item) => ({
-      id: item.id,
-      category: item.category,
-      title: item.title,
-      summary: item.summary,
-      imageUrl: mediaUrl(`content-${item.id}`, item.imagePath),
-      imageAlt: item.imageAlt || item.title,
-      href: item.href,
-    }));
-  // News photos open their own story.
-  for (const story of news) {
-    if (story.imageUrl && galleryItems.length < 8) galleryItems.push({ id: story.id, category: m.gallery.categoryNews, title: story.title, summary: story.excerpt, imageUrl: story.imageUrl, imageAlt: story.imageAlt, href: path(`/news/${story.id}`) });
-  }
+  // "School life" tabs: only the kinds the school has published something for.
+  const lifeTab = (id: string, label: string, items: PublicSchoolContent[], href: string, action: string) => ({
+    id,
+    label,
+    content: <>
+      <SchoolContentGrid items={items} emptyTitle="" emptyText="" />
+      <Link className="school-text-link school-tabs-more" href={path(href)}>{action} <ArrowRight size={16} aria-hidden="true" className="flip-rtl" /></Link>
+    </>,
+  });
+  const lifeTabs = [
+    ...(activities.length ? [lifeTab('activities', m.nav.activities, activities, '/activities', h.activitiesAction)] : []),
+    ...(projects.length ? [lifeTab('students', m.nav.studentWork, projects, '/students', h.studentsAction)] : []),
+    ...(staff.length ? [lifeTab('staff', m.nav.staff, staff, '/staff', h.staffAction)] : []),
+  ];
 
   return <SchoolSite settings={settings}>
     <section className="school-home-hero">
@@ -81,15 +86,15 @@ export default async function HomePage() {
           </div>
           <span className="school-home-tagline">“{m.common.tagline}”</span>
         </div>
-        <a className="school-hero-discover" href="#explore-wla" aria-label={h.scrollLabel}><span>{h.exploreWla}</span><span aria-hidden="true">↓</span></a>
       </div>
     </section>
 
-    <div className="school-home-intro-strip">
-      <span><GraduationCap size={19} /> {m.common.schoolNameUpper} · {m.common.gradesUpper}</span>
-      <span>{h.strip}</span>
-      <Link href={path('/academics')}>{h.stripLink} <ArrowUpRight size={15} className="flip-rtl" /></Link>
-    </div>
+    <nav className="school-quick-links" aria-label={m.nav.quickLinks}>
+      {quickLinks.map(({ href, label, text, icon: Icon }) => <Link href={path(href)} key={href}>
+        <span className="school-quick-icon"><Icon size={22} strokeWidth={1.7} aria-hidden="true" /></span>
+        <span><strong>{label === 'learn' ? m.learn.title : m.nav[label]}</strong><small>{m.nav[text]}</small></span>
+      </Link>)}
+    </nav>
 
     {/* Sections appear once the school has published something for them. */}
     <SchoolReveal>
@@ -97,8 +102,7 @@ export default async function HomePage() {
         <div className="school-section-wrap">
           <SectionHeading eyebrow={h.discoverEyebrow} title={h.discoverTitle} description={h.discoverText} />
           <div className="school-explore-grid">
-            {exploreLinks.map(({ href, eyebrow, title, description, icon: Icon, className }, index) => <Link className={`school-explore-card ${className}`} href={path(href)} key={href}>
-              <span className="school-explore-index">0{index + 1}</span>
+            {exploreLinks.map(({ href, eyebrow, title, description, icon: Icon, className }) => <Link className={`school-explore-card ${className}`} href={path(href)} key={href}>
               <span className="school-explore-icon"><Icon size={24} strokeWidth={1.6} /></span>
               <span className="school-explore-eyebrow">{eyebrow ? h[eyebrow] : m.common.gradesUpper}</span>
               <strong>{h[title]}</strong>
@@ -119,29 +123,11 @@ export default async function HomePage() {
       </section>
     </SchoolReveal>}
 
-    {galleryItems.length > 0 && <SchoolReveal>
-      <section className="school-home-gallery-section">
-        <div className="school-section-wrap">
-          <SectionHeading eyebrow={h.galleryEyebrow} title={h.galleryTitle} description={h.galleryText} href={path('/activities')} action={h.galleryAction} />
-          <SchoolExperienceGallery items={galleryItems} />
-        </div>
-      </section>
-    </SchoolReveal>}
-
-    {activities.length > 0 && <SchoolReveal>
+    {lifeTabs.length > 0 && <SchoolReveal>
       <section className="school-home-section">
         <div className="school-section-wrap">
-          <SectionHeading eyebrow={h.activitiesEyebrow} title={h.activitiesTitle} description={h.activitiesText} href={path('/activities')} action={h.activitiesAction} />
-          <SchoolContentGrid items={activities} emptyTitle={h.activitiesEmptyTitle} emptyText={h.activitiesEmptyText} />
-        </div>
-      </section>
-    </SchoolReveal>}
-
-    {projects.length > 0 && <SchoolReveal>
-      <section className="school-home-section school-home-tinted">
-        <div className="school-section-wrap">
-          <SectionHeading eyebrow={h.studentsEyebrow} title={h.studentsTitle} description={h.studentsText} href={path('/students')} action={h.studentsAction} />
-          <SchoolContentGrid items={projects} emptyTitle={h.studentsEmptyTitle} emptyText={h.studentsEmptyText} />
+          <SectionHeading eyebrow={h.exploreActivitiesEyebrow} title={h.galleryTitle} description={h.galleryText} />
+          <SchoolTabs label={m.nav.schoolLife} tabs={lifeTabs} />
         </div>
       </section>
     </SchoolReveal>}
@@ -152,15 +138,6 @@ export default async function HomePage() {
         <Link className="school-button school-button-light" href={path('/academics')}>{h.academicsAction} <ChevronRight size={17} className="flip-rtl" /></Link>
       </section>
     </SchoolReveal>
-
-    {staff.length > 0 && <SchoolReveal>
-      <section className="school-home-section school-home-staff">
-        <div className="school-section-wrap">
-          <SectionHeading eyebrow={h.staffEyebrow} title={h.staffTitle} description={h.staffText} href={path('/staff')} action={h.staffAction} />
-          <SchoolContentGrid items={staff} emptyTitle={h.staffEmptyTitle} emptyText={h.staffEmptyText} />
-        </div>
-      </section>
-    </SchoolReveal>}
 
     <SchoolReveal>
       <section className="school-home-library">
