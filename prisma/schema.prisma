@@ -1,7 +1,11 @@
-
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider      = "prisma-client"
+  output        = "../src/generated/prisma"
+  // "native" = the machine running `prisma generate` (debian-openssl-3.0.x on the
+  // school server). Vercel Functions run on Amazon Linux 2023, which needs
+  // rhel-openssl-3.0.x. The client is generated during every build
+  // (`npm run build`), so these binaries are never committed to git.
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
 }
 
 datasource db {
@@ -29,29 +33,41 @@ model Grade {
   subjects    Subject[]
   bookAccess  BookGradeAccess[]
   createdAt   DateTime          @default(now())
+  assessments Assessment[]
+  teachers    TeacherGrade[]
 }
 
 model User {
-  id           String           @id @default(cuid())
-  username     String           @unique
-  passwordHash String
-  fullName     String
-  role         UserRole         @default(STUDENT)
-  gradeId      String?
-  grade        Grade?           @relation(fields: [gradeId], references: [id])
-  permissions  BookPermission[]
-  progress     ReadingProgress[]
-  createdAt    DateTime         @default(now())
-  updatedAt    DateTime         @updatedAt
-  sessions Session[]
+  id             String              @id @default(cuid())
+  username       String              @unique
+  passwordHash   String
+  fullName       String
+  role           UserRole            @default(STUDENT)
+  gradeId        String?
+  grade          Grade?              @relation(fields: [gradeId], references: [id])
+  permissions    BookPermission[]
+  progress       ReadingProgress[]
+  /// Hashed 4-digit PIN for switching readers on a shared iPad (set by an admin).
+  readingPinHash String?
+  readerProfiles ReaderProfile[]
+  readingDays    ReadingDay[]
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  sessions       Session[]
+  /// Worksheets/tests this user wrote (teachers and admins).
+  assessments    Assessment[]        @relation("AssessmentAuthor")
+  attempts       AssessmentAttempt[]
+  /// Grades a teacher teaches (teachers manage worksheets/tests for these grades).
+  teacherGrades  TeacherGrade[]
 }
 
 model Subject {
-  id      String @id @default(cuid())
-  name    String
-  gradeId String
-  grade   Grade  @relation(fields: [gradeId], references: [id])
-  books   Book[]
+  id          String       @id @default(cuid())
+  name        String
+  gradeId     String
+  grade       Grade        @relation(fields: [gradeId], references: [id])
+  books       Book[]
+  assessments Assessment[]
 
   @@unique([name, gradeId])
 }
@@ -62,22 +78,23 @@ enum BookType {
 }
 
 model Book {
-  id                String           @id @default(cuid())
+  id                String            @id @default(cuid())
   title             String
   author            String?
   description       String?
   filePath          String
-  bookType          BookType         @default(GRADE_BASED)
+  bookType          BookType          @default(GRADE_BASED)
   subjectId         String?
   coverImagePath    String?
-  accessAllStudents Boolean          @default(false)
-  isPublished       Boolean          @default(false)
-  subject           Subject?         @relation(fields: [subjectId], references: [id])
+  accessAllStudents Boolean           @default(false)
+  isPublished       Boolean           @default(false)
+  // Restrict matches the existing database constraint (migration 20261022065257_init).
+  subject           Subject?          @relation(fields: [subjectId], references: [id], onDelete: Restrict)
   allowedGrades     BookGradeAccess[]
   permissions       BookPermission[]
   progress          ReadingProgress[]
-  createdAt         DateTime         @default(now())
-  updatedAt         DateTime         @updatedAt
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
 }
 
 model BookGradeAccess {
@@ -92,36 +109,36 @@ model BookGradeAccess {
 }
 
 model SchoolContent {
-  id                      String            @id @default(cuid())
-  kind                    SchoolContentKind
-  title                   String
-  summary                 String?
-  body                    String?
-  displayName             String?
-  roleTitle               String?
-  eventDate               DateTime?
-  imagePath               String?
-  imageAlt                String?
-  isPublished             Boolean           @default(false)
-  consentConfirmed        Boolean           @default(false)
-  createdAt               DateTime          @default(now())
-  updatedAt               DateTime          @updatedAt
+  id               String            @id @default(cuid())
+  kind             SchoolContentKind
+  title            String
+  summary          String?
+  body             String?
+  displayName      String?
+  roleTitle        String?
+  eventDate        DateTime?
+  imagePath        String?
+  imageAlt         String?
+  isPublished      Boolean           @default(false)
+  consentConfirmed Boolean           @default(false)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
 
   @@index([kind, isPublished, eventDate])
   @@index([kind, isPublished, updatedAt])
 }
 
 model SchoolSettings {
-  id               String   @id @default("main")
-  aboutText        String?
-  contactPhone     String?
-  contactEmail     String?
-  contactAddress   String?
-  logoImagePath    String?
-  logoImageAlt     String?
-  heroImagePath    String?
-  heroImageAlt     String?
-  updatedAt        DateTime @updatedAt
+  id             String   @id @default("main")
+  aboutText      String?
+  contactPhone   String?
+  contactEmail   String?
+  contactAddress String?
+  logoImagePath  String?
+  logoImageAlt   String?
+  heroImagePath  String?
+  heroImageAlt   String?
+  updatedAt      DateTime @updatedAt
 }
 
 model BookPermission {
@@ -136,15 +153,57 @@ model BookPermission {
 }
 
 model ReadingProgress {
-  id        String   @id @default(cuid())
-  userId    String
-  bookId    String
-  page      Int      @default(1)
-  updatedAt DateTime @updatedAt
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  book      Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  id          String    @id @default(cuid())
+  userId      String
+  bookId      String
+  /// Last page shown (resume point).
+  page        Int       @default(1)
+  /// Furthest page reached.
+  maxPage     Int       @default(0)
+  /// Number of distinct pages actually viewed (see pagesSeen).
+  pagesViewed Int       @default(0)
+  /// Bitset of viewed pages (bit n-1 = page n).
+  pagesSeen   Bytes?
+  totalPages  Int       @default(0)
+  /// Active reading time credited to this book, in seconds.
+  secondsRead Int       @default(0)
+  finishedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book        Book      @relation(fields: [bookId], references: [id], onDelete: Cascade)
 
   @@unique([userId, bookId])
+  @@index([userId, updatedAt])
+}
+
+/// Daily reading totals per student (calendar day in Africa/Addis_Ababa).
+/// Only totals are stored, never minute-by-minute logs.
+model ReadingDay {
+  id        String   @id @default(cuid())
+  userId    String
+  day       DateTime @db.Date
+  seconds   Int      @default(0)
+  pages     Int      @default(0)
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, day])
+  @@index([day])
+}
+
+/// A student remembered on a (shared) device. The device keeps the raw token in an
+/// httpOnly cookie; switching to this student also requires their PIN or password.
+model ReaderProfile {
+  id         String   @id @default(cuid())
+  userId     String
+  tokenHash  String   @unique
+  createdAt  DateTime @default(now())
+  lastUsedAt DateTime @default(now())
+  expiresAt  DateTime
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model Session {
@@ -165,4 +224,82 @@ model LoginAttempt {
   attempts    Int      @default(0)
   windowStart DateTime @default(now())
   updatedAt   DateTime @updatedAt
+}
+
+// ===== Online worksheets and tests =====
+
+enum AssessmentKind {
+  /// Practice: unlimited tries, answers shown right after each try.
+  WORKSHEET
+  /// Graded: one attempt, optional time limit and open/close dates.
+  TEST
+}
+
+enum AttemptStatus {
+  IN_PROGRESS
+  SUBMITTED
+}
+
+model Assessment {
+  id               String              @id @default(cuid())
+  kind             AssessmentKind
+  title            String
+  instructions     String?
+  gradeId          String
+  grade            Grade               @relation(fields: [gradeId], references: [id], onDelete: Restrict)
+  subjectId        String?
+  subject          Subject?            @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  /// Questions including the answer key (validated in src/lib/assessment-grading.mjs).
+  /// Answers are never sent to students before they submit.
+  questions        Json
+  totalPoints      Int                 @default(0)
+  timeLimitMinutes Int?
+  opensAt          DateTime?
+  closesAt         DateTime?
+  isPublished      Boolean             @default(false)
+  createdById      String
+  createdBy        User                @relation("AssessmentAuthor", fields: [createdById], references: [id], onDelete: Restrict)
+  attempts         AssessmentAttempt[]
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+
+  @@index([gradeId, isPublished])
+  @@index([createdById])
+}
+
+model AssessmentAttempt {
+  id           String        @id @default(cuid())
+  assessmentId String
+  assessment   Assessment    @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// 1, 2, 3… for each student; a test only ever has attempt 1 (enforced by the unique key).
+  number       Int
+  status       AttemptStatus @default(IN_PROGRESS)
+  /// The student's answers by question id.
+  answers      Json          @default("{}")
+  /// Marks by question id: automatic on submit, written answers by the teacher.
+  marks        Json?
+  score        Float?
+  maxScore     Int
+  needsMarking Boolean       @default(false)
+  startedAt    DateTime      @default(now())
+  deadlineAt   DateTime?
+  submittedAt  DateTime?
+  markedAt     DateTime?
+  updatedAt    DateTime      @updatedAt
+
+  @@unique([assessmentId, userId, number])
+  @@index([userId])
+  @@index([assessmentId, status])
+}
+
+model TeacherGrade {
+  teacherId String
+  teacher   User   @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  gradeId   String
+  grade     Grade  @relation(fields: [gradeId], references: [id], onDelete: Cascade)
+
+  @@id([teacherId, gradeId])
+  @@index([gradeId])
 }

@@ -1,21 +1,8 @@
 'use client';
 
-import Image from 'next/image';
-import Link from 'next/link';
-import { ArrowLeft, ArrowRight, Images } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 
-export type SchoolGalleryItem = {
-  id: string;
-  category: string;
-  title: string;
-  summary: string | null;
-  imageUrl: string;
-  imageAlt: string;
-  href: string;
-};
-
-export function SchoolReveal({ children }: { children: React.ReactNode }) {
+export function SchoolReveal({ children }: { children: ReactNode }) {
   const revealRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -36,36 +23,39 @@ export function SchoolReveal({ children }: { children: React.ReactNode }) {
   return <div className="school-reveal" ref={revealRef}>{children}</div>;
 }
 
-export function SchoolExperienceGallery({ items }: { items: SchoolGalleryItem[] }) {
-  const trackRef = useRef<HTMLDivElement>(null);
+/** Tabs with server-rendered content. Keyboard: arrow keys, Home and End move between tabs. */
+export function SchoolTabs({ label, tabs }: { label: string; tabs: { id: string; label: string; content: ReactNode }[] }) {
+  const [selected, setSelected] = useState(tabs[0]?.id);
+  const listRef = useRef<HTMLDivElement>(null);
+  const prefix = useId();
+  const currentId = tabs.some((tab) => tab.id === selected) ? selected : tabs[0]?.id;
 
-  function move(direction: -1 | 1) {
-    const track = trackRef.current;
-    if (!track) return;
-    track.scrollBy({ left: direction * Math.max(track.clientWidth * 0.78, 290), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  }
-
-  function handleKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
-    move(event.key === 'ArrowLeft' ? -1 : 1);
+    const index = tabs.findIndex((tab) => tab.id === currentId);
+    const forward = (event.key === 'ArrowRight') !== (getComputedStyle(event.currentTarget).direction === 'rtl');
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (index + (forward ? 1 : -1) + tabs.length) % tabs.length;
+    setSelected(tabs[next].id);
+    listRef.current?.querySelectorAll<HTMLElement>('[role="tab"]')[next]?.focus();
   }
 
-  if (!items.length) return <div className="school-gallery-empty"><span className="school-gallery-empty-icon"><Images size={24} /></span><div><h3>School photographs are being prepared</h3><p>Approved photos will appear after an administrator publishes school content with images and descriptions.</p></div></div>;
-
-  return <div className="school-gallery" role="region" aria-roledescription="carousel" aria-label="Published Wisdom Land Academy photos">
-    <div className="school-gallery-controls">
-      <p>Swipe or use the arrow keys to browse published photos.</p>
-      <div>
-        <button type="button" className="school-gallery-control" aria-label="Show previous photos" onClick={() => move(-1)} disabled={items.length < 2}><ArrowLeft size={19} /></button>
-        <button type="button" className="school-gallery-control" aria-label="Show next photos" onClick={() => move(1)} disabled={items.length < 2}><ArrowRight size={19} /></button>
-      </div>
+  return (
+    <div>
+      {tabs.length > 1 && (
+        <div className="school-tabs" role="tablist" aria-label={label} ref={listRef} onKeyDown={handleKeyDown}>
+          {tabs.map((tab) => (
+            <button key={tab.id} type="button" role="tab" id={`${prefix}-tab-${tab.id}`} aria-controls={`${prefix}-panel-${tab.id}`} aria-selected={tab.id === currentId} tabIndex={tab.id === currentId ? 0 : -1} onClick={() => setSelected(tab.id)}>
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      )}
+      {tabs.map((tab) => (
+        <div key={tab.id} {...(tabs.length > 1 ? { role: 'tabpanel', id: `${prefix}-panel-${tab.id}`, 'aria-labelledby': `${prefix}-tab-${tab.id}` } : {})} hidden={tab.id !== currentId}>
+          {tab.content}
+        </div>
+      ))}
     </div>
-    <div className="school-gallery-track" ref={trackRef} tabIndex={0} onKeyDown={handleKeyDown} aria-label="Photo slides">
-      {items.map((item, index) => <article className="school-gallery-slide" key={item.id} role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${items.length}`}>
-        <Image src={item.imageUrl} alt={item.imageAlt} width={760} height={560} sizes="(max-width: 700px) 86vw, (max-width: 1100px) 54vw, 38vw" unoptimized />
-        <div className="school-gallery-slide-copy"><span>{item.category}</span><h3>{item.title}</h3>{item.summary && <p>{item.summary}</p>}<Link href={item.href}>Explore {item.category.toLowerCase()} <ArrowRight size={15} /></Link></div>
-      </article>)}
-    </div>
-  </div>;
+  );
 }
