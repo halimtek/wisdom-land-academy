@@ -22,7 +22,7 @@ const navigation: { href: string; label: keyof Messages['nav'] }[] = [
 ];
 
 // Must match the breakpoint in globals.css ("WLA school header & navigation").
-const DESKTOP_QUERY = '(min-width: 1101px)';
+const DESKTOP_QUERY = '(min-width: 1281px)';
 
 export function SchoolNavigation({
   logoImagePath,

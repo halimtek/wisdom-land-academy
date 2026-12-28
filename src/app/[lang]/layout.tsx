@@ -4,6 +4,7 @@ import { I18nProvider } from "@/i18n/client";
 import { LOCALES, LOCALE_INFO, isLocale, localePath } from "@/i18n/locales.mjs";
 import { getMessages } from "@/i18n/server";
 import "../globals.css";
+import "../site.css";
 
 // Every page exists in English, Amharic, Afaan Oromo and Arabic (/en, /am, /om, /ar).
 export function generateStaticParams() {

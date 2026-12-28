@@ -90,6 +90,7 @@ export default async function HomePage() {
       <Link href={path('/academics')}>{h.stripLink} <ArrowUpRight size={15} className="flip-rtl" /></Link>
     </div>
 
+    {/* Sections appear once the school has published something for them. */}
     <SchoolReveal>
       <section className="school-home-section school-explore-section" id="explore-wla">
         <div className="school-section-wrap">
@@ -108,41 +109,41 @@ export default async function HomePage() {
       </section>
     </SchoolReveal>
 
-    <SchoolReveal>
+    {news.length > 0 && <SchoolReveal>
+      <section className="school-home-section school-home-tinted">
+        <div className="school-section-wrap">
+          <SectionHeading eyebrow={h.newsEyebrow} title={h.newsTitle} description={h.newsText} href={path('/news')} action={h.newsAction} />
+          <div className="news-grid news-home-grid">{news.map((story) => <NewsCard key={story.id} story={story} href={path(`/news/${story.id}`)} m={m} intl={intl} />)}</div>
+        </div>
+      </section>
+    </SchoolReveal>}
+
+    {galleryItems.length > 0 && <SchoolReveal>
       <section className="school-home-gallery-section">
         <div className="school-section-wrap">
           <SectionHeading eyebrow={h.galleryEyebrow} title={h.galleryTitle} description={h.galleryText} href={path('/activities')} action={h.galleryAction} />
           <SchoolExperienceGallery items={galleryItems} />
         </div>
       </section>
-    </SchoolReveal>
+    </SchoolReveal>}
 
-    <SchoolReveal>
+    {activities.length > 0 && <SchoolReveal>
       <section className="school-home-section">
         <div className="school-section-wrap">
           <SectionHeading eyebrow={h.activitiesEyebrow} title={h.activitiesTitle} description={h.activitiesText} href={path('/activities')} action={h.activitiesAction} />
           <SchoolContentGrid items={activities} emptyTitle={h.activitiesEmptyTitle} emptyText={h.activitiesEmptyText} />
         </div>
       </section>
-    </SchoolReveal>
+    </SchoolReveal>}
 
-    <SchoolReveal>
+    {projects.length > 0 && <SchoolReveal>
       <section className="school-home-section school-home-tinted">
         <div className="school-section-wrap">
           <SectionHeading eyebrow={h.studentsEyebrow} title={h.studentsTitle} description={h.studentsText} href={path('/students')} action={h.studentsAction} />
           <SchoolContentGrid items={projects} emptyTitle={h.studentsEmptyTitle} emptyText={h.studentsEmptyText} />
         </div>
       </section>
-    </SchoolReveal>
-
-    <SchoolReveal>
-      <section className="school-home-section school-home-staff">
-        <div className="school-section-wrap">
-          <SectionHeading eyebrow={h.staffEyebrow} title={h.staffTitle} description={h.staffText} href={path('/staff')} action={h.staffAction} />
-          <SchoolContentGrid items={staff} emptyTitle={h.staffEmptyTitle} emptyText={h.staffEmptyText} />
-        </div>
-      </section>
-    </SchoolReveal>
+    </SchoolReveal>}
 
     <SchoolReveal>
       <section className="school-academics-band">
@@ -151,16 +152,14 @@ export default async function HomePage() {
       </section>
     </SchoolReveal>
 
-    <SchoolReveal>
-      <section className="school-home-section school-home-tinted">
+    {staff.length > 0 && <SchoolReveal>
+      <section className="school-home-section school-home-staff">
         <div className="school-section-wrap">
-          <SectionHeading eyebrow={h.newsEyebrow} title={h.newsTitle} description={h.newsText} href={path('/news')} action={h.newsAction} />
-          {news.length
-            ? <div className="news-grid news-home-grid">{news.map((story) => <NewsCard key={story.id} story={story} href={path(`/news/${story.id}`)} m={m} intl={intl} />)}</div>
-            : <div className="school-empty-card"><span className="school-empty-mark" aria-hidden="true">W</span><h3>{h.newsEmptyTitle}</h3><p>{h.newsEmptyText}</p></div>}
+          <SectionHeading eyebrow={h.staffEyebrow} title={h.staffTitle} description={h.staffText} href={path('/staff')} action={h.staffAction} />
+          <SchoolContentGrid items={staff} emptyTitle={h.staffEmptyTitle} emptyText={h.staffEmptyText} />
         </div>
       </section>
-    </SchoolReveal>
+    </SchoolReveal>}
 
     <SchoolReveal>
       <section className="school-home-library">

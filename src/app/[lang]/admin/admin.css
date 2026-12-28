@@ -250,3 +250,31 @@ a.ad-stat:hover { border-color: #c7ccd6; }
 .student-pin-form { display: flex; align-items: center; gap: 6px; }
 .student-pin-form input { width: 92px; min-height: 36px; padding: 0 10px; border: 1px solid #d5d9e1; border-radius: 6px; font: 15px Arial, Helvetica, sans-serif; letter-spacing: .2em; }
 .student-pin .action-feedback { flex-basis: 100%; text-align: end; font-size: 12px; }
+
+/* =========================================================================
+   Readable text on the older admin screens (students, teachers, website
+   content, settings) and in the sidebar, matching the books and dashboard pages.
+   ========================================================================= */
+.admin-brand { font-size: 13px; }
+.admin-brand b { font-size: 11px; }
+.admin-nav-label { font-size: 11px; }
+.admin-nav-link { font-size: 14px; }
+.admin-sidebar-footer, .admin-sidebar-footer strong { font-size: 13px; }
+.admin-topbar { font-size: 14px; }
+.admin-topbar-user b { font-size: 12px; }
+.admin-page-heading p { font-size: 15px; line-height: 1.6; }
+.welcome-label { font-size: 12px; }
+.count-badge { font-size: 13px; }
+.form-section-title p, .catalog-setup-heading p, .catalog-empty-note, .settings-card p, .permission-status { color: #5f6b7d; font-size: 14px; }
+.form-field, .school-content-form .form-field { gap: 7px; color: #1d2a40; font-size: 13px; }
+.field-optional, .file-note { color: #5f6b7d; font-size: 12px; }
+.form-field input:not([type=file]):not([type=checkbox]), .form-field select, .form-field textarea, .grant-form select,
+.school-content-form input:not([type=checkbox]):not([type=file]), .school-content-form select, .school-content-form textarea { min-height: 44px; border-radius: 6px; color: #1d2a40; font-size: 15px; }
+.school-content-form input[type=file] { font-size: 14px; }
+.primary-action, .secondary-action, .delete-action { min-height: 44px; border-radius: 6px; font-size: 14px; }
+.dashboard-shortcut, .dashboard-stat, .student-create-panel, .student-admin-row, .school-content-editor, .site-settings-card, .settings-card, .school-managed-item { border-radius: 8px; }
+.student-admin-name strong, .school-managed-item summary strong { font-size: 15px; }
+.student-admin-name small, .student-grade-chip, .book-publication-pill, .publish-state, .settings-policy span { font-size: 13px; }
+.school-managed-type { min-width: 130px; color: #80602a; font-size: 12px; }
+.publish-control label strong, .consent-check, .admin-consent-notice { color: #344054; font-size: 14px; }
+.publish-control label small, .action-feedback, .inline-warning { font-size: 13px; }

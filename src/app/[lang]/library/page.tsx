@@ -1,3 +1,4 @@
+import LibraryFrame from './library-frame';
 import LibraryPageContent from './library-page';
 
 // Cached (ISR). Admin edits refresh it immediately via revalidatePublicPages();
@@ -5,5 +6,5 @@ import LibraryPageContent from './library-page';
 export const revalidate = 300;
 
 export default function LibraryPage() {
-  return <LibraryPageContent />;
+  return <LibraryFrame><LibraryPageContent /></LibraryFrame>;
 }

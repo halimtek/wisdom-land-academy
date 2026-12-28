@@ -905,8 +905,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
    src/components/school-navigation.tsx). Earlier stacked mobile
    rules were removed; do not add competing .school-nav-* rules
    elsewhere in this file.
-   - >= 1101px : horizontal desktop navigation
-   - <= 1100px : hamburger + full-width dropdown panel
+   - >= 1281px : horizontal desktop navigation
+   - <= 1280px : hamburger + full-width dropdown panel
      (iPad portrait/landscape, Android tablets, phones)
 ========================================= */
 
@@ -927,13 +927,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   display: none;
 }
 
-@media (min-width: 1101px) and (max-width: 1240px) {
-  .school-header-inner { width: calc(100% - 36px); gap: 18px; }
-  .school-main-navigation { gap: 8px; }
-  .school-admin-login { padding-inline: 9px; }
-}
-
-@media (max-width: 1100px) {
+@media (max-width: 1280px) {
   .school-header { --school-header-h: 72px; }
   .school-header-inner { min-height: 72px; gap: 12px; }
 
@@ -1022,7 +1016,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 
 /* Tablets: lay the links out in columns instead of one very tall list. */
-@media (min-width: 701px) and (max-width: 1100px) {
+@media (min-width: 701px) and (max-width: 1280px) {
   .school-main-navigation.school-navigation-open {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -1067,7 +1061,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .lang-menu-name :lang(ar) { font-family: "Noto Sans Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif !important; }
 /* Desktop: the menu takes the free space (right-aligned), so the language button sits
    right after "Admin Login" instead of the leftover space being split around it. */
-@media (min-width: 1101px) {
+@media (min-width: 1281px) {
   .school-lang-switch { order: 1; margin-inline-start: -14px; }
   .school-main-navigation { flex: 1 1 auto; min-width: 0; }
 }

@@ -19,7 +19,7 @@ export default function LoginForm() {
       <section className="login-art" aria-label={m.common.schoolName}><div className="art-glow" />
         <div className="brand-lockup"><Image className="login-brand-logo" src="/images/wla-emblem.png" alt={m.common.emblemAlt} width={76} height={76} /><span>{m.common.brandFirst} <b>{m.common.brandSecond}</b></span></div>
         <div className="art-copy"><span className="eyebrow">{t.artEyebrow}</span><h1>{t.artLine1}<br />{t.artLine2} <em>{t.artEm}</em></h1><p>{t.artText}</p></div>
-        <div className="art-footer"><span>{t.artFooter}</span><span>01 / 03</span></div>
+        <div className="art-footer"><span>{t.artFooter}</span></div>
       </section>
       <section className="login-panel">
         <div className="mobile-brand"><Image className="login-brand-logo" src="/images/wla-emblem.png" alt={m.common.emblemAlt} width={56} height={56} /><b>{m.common.schoolNameUpper}</b></div>

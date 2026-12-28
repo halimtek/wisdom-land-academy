@@ -6,14 +6,15 @@ import { fmt } from '@/i18n/locales.mjs';
 import { getI18n } from '@/i18n/page';
 import { prisma } from '@/lib/prisma';
 import { BookCover } from '../../book-cover';
+import LibraryFrame from '../../library-frame';
 import ReadButton from './read-button';
 import '../../library-v2.css';
 
 export default function LibraryBookPage({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <Suspense fallback={<main className="wla-lib wla-details"><div className="wla-details-loading" aria-busy="true"><div className="wla-skeleton wla-skeleton-cover" /><div className="wla-skeleton wla-skeleton-line" /></div></main>}>
+    <LibraryFrame><Suspense fallback={<main className="wla-lib wla-details"><div className="wla-details-loading" aria-busy="true"><div className="wla-skeleton wla-skeleton-cover" /><div className="wla-skeleton wla-skeleton-line" /></div></main>}>
       <BookDetails params={params} />
-    </Suspense>
+    </Suspense></LibraryFrame>
   );
 }
 
