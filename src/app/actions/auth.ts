@@ -2,10 +2,9 @@
 
 import argon2 from 'argon2';
 import { randomBytes } from 'node:crypto';
-import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import * as z from 'zod';
-import { createSession, destroySession, loginAttemptKey, loginLimits } from '@/lib/auth';
+import { countLoginAttempt, createSession, destroySession, loginAttemptKey, loginLimits, requestIp } from '@/lib/auth';
 import { localePath } from '@/i18n/locales.mjs';
 import { localizeResult, requestLocale } from '@/i18n/server';
 import { prisma } from '@/lib/prisma';
@@ -29,21 +28,8 @@ async function attemptLogin(_state: LoginState, formData: FormData): Promise<Log
   if (!parsed.success) return { error: 'Choose an account type and enter your username and password.' };
 
   const { username, password } = parsed.data;
-  const requestHeaders = await headers();
-  const ip = requestHeaders.get('x-forwarded-for')?.split(',')[0]?.trim() || requestHeaders.get('x-real-ip') || 'unknown';
-  const keyHash = loginAttemptKey(username, ip);
-  const now = new Date();
-  const windowStartedBefore = new Date(now.getTime() - loginLimits.windowMs);
-  const [attempt] = await prisma.$queryRaw<{ attempts: number }[]>`
-    INSERT INTO "LoginAttempt" ("keyHash", "attempts", "windowStart", "updatedAt")
-    VALUES (${keyHash}, 1, ${now}, ${now})
-    ON CONFLICT ("keyHash") DO UPDATE SET
-      "attempts" = CASE WHEN "LoginAttempt"."windowStart" <= ${windowStartedBefore} THEN 1 ELSE "LoginAttempt"."attempts" + 1 END,
-      "windowStart" = CASE WHEN "LoginAttempt"."windowStart" <= ${windowStartedBefore} THEN ${now} ELSE "LoginAttempt"."windowStart" END,
-      "updatedAt" = ${now}
-    RETURNING "attempts"
-  `;
-  if (attempt.attempts > loginLimits.maxAttempts) {
+  const keyHash = loginAttemptKey(username, await requestIp());
+  if (await countLoginAttempt(keyHash) > loginLimits.maxAttempts) {
     return { error: 'Too many attempts. Please wait 15 minutes and try again.' };
   }
 

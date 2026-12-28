@@ -137,6 +137,10 @@
 .login-help, .panel-footer { color: var(--wla-slate); }
 .login-library-link { font-size: 15px; font-weight: 700; }
 .form-error { font-size: 14px; }
+.login-forgot { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; color: var(--wla-blue); font-size: 15px; font-weight: 700; }
+.login-forgot + .login-help { margin-top: 8px; }
+.login-field-hint { margin: -14px 0 16px; color: var(--wla-slate); font-size: 13px; }
+.login-reset-done { margin-top: 28px; text-decoration: none; }
 
 @media (max-width: 1000px) {
   .school-content-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

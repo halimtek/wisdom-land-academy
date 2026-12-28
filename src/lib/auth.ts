@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { createHash, randomBytes } from 'node:crypto';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { roleIsAllowed } from '@/lib/auth-policy.mjs';
 import type { UserRole } from '@/generated/prisma/enums';
@@ -68,3 +68,24 @@ export function loginAttemptKey(username: string, ip: string) {
 }
 
 export const loginLimits = { maxAttempts: 8, windowMs: 15 * 60 * 1000 };
+
+export async function requestIp() {
+  const requestHeaders = await headers();
+  return requestHeaders.get('x-forwarded-for')?.split(',')[0]?.trim() || requestHeaders.get('x-real-ip') || 'unknown';
+}
+
+/** Counts this try and returns how many were made in the current time window. */
+export async function countLoginAttempt(keyHash: string) {
+  const now = new Date();
+  const windowStartedBefore = new Date(now.getTime() - loginLimits.windowMs);
+  const [attempt] = await prisma.$queryRaw<{ attempts: number }[]>`
+    INSERT INTO "LoginAttempt" ("keyHash", "attempts", "windowStart", "updatedAt")
+    VALUES (${keyHash}, 1, ${now}, ${now})
+    ON CONFLICT ("keyHash") DO UPDATE SET
+      "attempts" = CASE WHEN "LoginAttempt"."windowStart" <= ${windowStartedBefore} THEN 1 ELSE "LoginAttempt"."attempts" + 1 END,
+      "windowStart" = CASE WHEN "LoginAttempt"."windowStart" <= ${windowStartedBefore} THEN ${now} ELSE "LoginAttempt"."windowStart" END,
+      "updatedAt" = ${now}
+    RETURNING "attempts"
+  `;
+  return attempt.attempts;
+}
